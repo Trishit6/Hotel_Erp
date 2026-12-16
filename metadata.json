@@ -1,0 +1,6 @@
+{
+  "name": "Aurelia Grand Hotel & Hospitality ERP",
+  "description": "Luxury hotel public website and complete hospitality operations ERP for room inventory, manual bookings, food & beverage stock, private fleet, CRM, and financial tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
