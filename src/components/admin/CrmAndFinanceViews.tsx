@@ -1,10 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { useHotel } from '../../context/HotelContext';
 import { Customer, ExpenseRecord, PaymentRecord } from '../../types/hotel';
+import { Modal, Pagination } from './AdminUi';
+
+const CRM_PAGE_SIZE = 12;
 
 export const CustomersView: React.FC = () => {
   const { customers, addCustomer, updateCustomer } = useHotel();
   const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
   const [name, setName] = useState('');
@@ -23,6 +27,10 @@ export const CustomersView: React.FC = () => {
         c.phone.includes(q)
     );
   }, [customers, search]);
+
+  const crmTotalPages = Math.max(1, Math.ceil(filtered.length / CRM_PAGE_SIZE));
+  const crmPage = Math.min(page, crmTotalPages);
+  const pagedCustomers = filtered.slice((crmPage - 1) * CRM_PAGE_SIZE, crmPage * CRM_PAGE_SIZE);
 
   const openAdd = () => {
     setEditing(null);
@@ -77,7 +85,10 @@ export const CustomersView: React.FC = () => {
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
             placeholder="Filter guests..."
             className="rounded border border-light-outline-variant px-gutter-sm py-gutter-xs text-body-sm bg-light-surface dark:bg-dark-surface-container-low"
           />
@@ -92,7 +103,8 @@ export const CustomersView: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-x-auto shadow-sm">
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -117,7 +129,7 @@ export const CustomersView: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-light-outline-variant">
-            {filtered.map((c) => (
+            {pagedCustomers.map((c) => (
               <tr key={c.id}>
                 <td className="px-gutter-md py-gutter-sm">
                   <p className="font-label text-label-md">{c.name}</p>
@@ -158,17 +170,16 @@ export const CustomersView: React.FC = () => {
             ))}
           </tbody>
         </table>
+        </div>
+        <Pagination
+          page={crmPage}
+          pageSize={CRM_PAGE_SIZE}
+          total={filtered.length}
+          onPageChange={setPage}
+        />
       </div>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant rounded-md max-w-md w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="max-w-md">
             <h2 className="font-headline text-headline-md">
               {editing ? `Edit ${editing.name}` : 'Add Guest Profile'}
             </h2>
@@ -228,9 +239,7 @@ export const CustomersView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };
@@ -238,6 +247,9 @@ export const CustomersView: React.FC = () => {
 export const PaymentsView: React.FC = () => {
   const { payments, addPayment } = useHotel();
   const [modalOpen, setModalOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | PaymentRecord['status']>('all');
+  const [page, setPage] = useState(1);
   const [refId, setRefId] = useState('BK-2048');
   const [guestName, setGuestName] = useState('');
   const [category, setCategory] = useState<PaymentRecord['category']>('Room Booking');
@@ -247,6 +259,24 @@ export const PaymentsView: React.FC = () => {
   const totalCollected = payments
     .filter((p) => p.status === 'Completed')
     .reduce((s, p) => s + p.amount, 0);
+
+  const filteredPayments = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return payments.filter((p) => {
+      if (statusFilter !== 'all' && p.status !== statusFilter) return false;
+      if (!q) return true;
+      return `${p.id} ${p.referenceId} ${p.guestName} ${p.category} ${p.method}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [payments, search, statusFilter]);
+
+  const paymentTotalPages = Math.max(1, Math.ceil(filteredPayments.length / CRM_PAGE_SIZE));
+  const paymentPage = Math.min(page, paymentTotalPages);
+  const pagedPayments = filteredPayments.slice(
+    (paymentPage - 1) * CRM_PAGE_SIZE,
+    paymentPage * CRM_PAGE_SIZE
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -283,11 +313,45 @@ export const PaymentsView: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant rounded-md overflow-x-auto shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search payments, guest, reference..."
+            aria-label="Search payments"
+            className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs w-64"
+          />
+          <select
+            value={statusFilter}
+            onChange={(e) => {
+              setStatusFilter(e.target.value as 'all' | PaymentRecord['status']);
+              setPage(1);
+            }}
+            aria-label="Filter payments by status"
+            className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs"
+          >
+            <option value="all">All Statuses</option>
+            <option value="Completed">Completed</option>
+            <option value="Pending">Pending</option>
+            <option value="Refunded">Refunded</option>
+          </select>
+        </div>
+        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          {filteredPayments.length} of {payments.length} transactions
+        </span>
+      </div>
+
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant">
+          <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
             <tr>
-              <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
+              <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 Payment ID
               </th>
               <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
@@ -305,11 +369,14 @@ export const PaymentsView: React.FC = () => {
               <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant text-right">
                 Amount
               </th>
+              <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
+                Status
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-light-outline-variant">
-            {payments.map((p) => (
-              <tr key={p.id}>
+          <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+            {pagedPayments.map((p) => (
+              <tr key={p.id} className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
                 <td className="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">
                   {p.id}
                 </td>
@@ -323,24 +390,44 @@ export const PaymentsView: React.FC = () => {
                 <td className="px-gutter-md py-gutter-sm font-body text-body-sm text-light-on-surface-variant">
                   {p.timestamp}
                 </td>
-                <td className="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-success tabular-nums">
-                  +${p.amount.toFixed(2)}
+                <td
+                  className={`px-gutter-md py-gutter-sm text-right font-mono text-mono-md tabular-nums ${
+                    p.status === 'Refunded'
+                      ? 'text-error'
+                      : p.status === 'Pending'
+                        ? 'text-warning'
+                        : 'text-success'
+                  }`}
+                >
+                  {p.status === 'Refunded' ? '-' : '+'}${p.amount.toFixed(2)}
+                </td>
+                <td className="px-gutter-md py-gutter-sm">
+                  <span
+                    className={`inline-flex px-gutter-sm py-gutter-xs rounded font-label text-label-sm whitespace-nowrap ${
+                      p.status === 'Completed'
+                        ? 'bg-success-container text-on-success-container'
+                        : p.status === 'Pending'
+                          ? 'bg-warning-container text-on-warning-container'
+                          : 'bg-error-container text-on-error-container'
+                    }`}
+                  >
+                    {p.status}
+                  </span>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </div>
+        <Pagination
+          page={paymentPage}
+          pageSize={CRM_PAGE_SIZE}
+          total={filteredPayments.length}
+          onPageChange={setPage}
+        />
       </div>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant rounded-md max-w-md w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="max-w-md">
             <h2 className="font-headline text-headline-md">Log Payment</h2>
             <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
               <input
@@ -406,9 +493,7 @@ export const PaymentsView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };
@@ -419,8 +504,27 @@ export const ExpensesView: React.FC = () => {
   const [category, setCategory] = useState<ExpenseRecord['category']>('Kitchen & F&B');
   const [vendor, setVendor] = useState('');
   const [amount, setAmount] = useState('');
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | ExpenseRecord['category']>('all');
+  const [page, setPage] = useState(1);
 
   const total = expenses.reduce((s, e) => s + e.amount, 0);
+
+  const filteredExpenses = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return expenses.filter((ex) => {
+      if (categoryFilter !== 'all' && ex.category !== categoryFilter) return false;
+      if (!q) return true;
+      return `${ex.id} ${ex.title} ${ex.vendor} ${ex.category}`.toLowerCase().includes(q);
+    });
+  }, [expenses, search, categoryFilter]);
+
+  const expenseTotalPages = Math.max(1, Math.ceil(filteredExpenses.length / CRM_PAGE_SIZE));
+  const expensePage = Math.min(page, expenseTotalPages);
+  const pagedExpenses = filteredExpenses.slice(
+    (expensePage - 1) * CRM_PAGE_SIZE,
+    expensePage * CRM_PAGE_SIZE
+  );
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -504,11 +608,47 @@ export const ExpensesView: React.FC = () => {
         </button>
       </form>
 
-      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant rounded-md overflow-x-auto shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Search expenses, vendors..."
+            aria-label="Search expenses"
+            className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs w-64"
+          />
+          <select
+            value={categoryFilter}
+            onChange={(e) => {
+              setCategoryFilter(e.target.value as 'all' | ExpenseRecord['category']);
+              setPage(1);
+            }}
+            aria-label="Filter expenses by category"
+            className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs"
+          >
+            <option value="all">All Categories</option>
+            <option value="Kitchen & F&B">Kitchen &amp; F&amp;B</option>
+            <option value="Housekeeping">Housekeeping</option>
+            <option value="Maintenance">Maintenance</option>
+            <option value="Fleet & Fuel">Fleet &amp; Fuel</option>
+            <option value="Utilities">Utilities</option>
+          </select>
+        </div>
+        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          {filteredExpenses.length} of {expenses.length} expenses
+        </span>
+      </div>
+
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant">
+          <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
             <tr>
-              <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
+              <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                 ID
               </th>
               <th className="px-gutter-md py-gutter-sm font-label text-label-md text-light-on-surface-variant">
@@ -525,9 +665,9 @@ export const ExpensesView: React.FC = () => {
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-light-outline-variant">
-            {expenses.map((ex) => (
-              <tr key={ex.id}>
+          <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
+            {pagedExpenses.map((ex) => (
+              <tr key={ex.id} className="hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low">
                 <td className="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">
                   {ex.id}
                 </td>
@@ -537,7 +677,16 @@ export const ExpensesView: React.FC = () => {
                     {ex.vendor}
                   </p>
                 </td>
-                <td className="px-gutter-md py-gutter-sm font-body text-body-sm">{ex.category}</td>
+                <td className="px-gutter-md py-gutter-sm font-body text-body-sm">
+                  <span className="inline-flex items-center gap-1">
+                    {ex.category}
+                    {ex.status === 'Scheduled' && (
+                      <span className="px-1.5 py-0.5 rounded bg-warning-container text-on-warning-container font-label text-label-sm">
+                        Scheduled
+                      </span>
+                    )}
+                  </span>
+                </td>
                 <td className="px-gutter-md py-gutter-sm font-body text-body-sm tabular-nums">
                   {ex.date}
                 </td>
@@ -548,6 +697,13 @@ export const ExpensesView: React.FC = () => {
             ))}
           </tbody>
         </table>
+        </div>
+        <Pagination
+          page={expensePage}
+          pageSize={CRM_PAGE_SIZE}
+          total={filteredExpenses.length}
+          onPageChange={setPage}
+        />
       </div>
     </div>
   );

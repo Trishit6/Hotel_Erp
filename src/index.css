@@ -158,9 +158,96 @@
   --text-mono-md--font-weight: 500;
 }
 
+/* ---------------------------------------------------------------------------
+   Theme switching
+   The `light-*` tokens are the app's neutral surface / text / border layer.
+   Under `.dark` they resolve to the matching `dark-*` palette, so every
+   existing `bg-light-surface` / `text-light-on-surface` utility follows the
+   active theme without needing a per-element `dark:` twin. Explicit `dark:*`
+   utilities stay available for one-off overrides and resolve to the same
+   values, so both styles coexist.
+--------------------------------------------------------------------------- */
+.dark {
+  color-scheme: dark;
+
+  --color-light-primary: var(--color-dark-primary);
+  --color-light-on-primary: var(--color-dark-on-primary);
+  --color-light-primary-container: var(--color-dark-primary-container);
+  --color-light-on-primary-container: var(--color-dark-on-primary-container);
+  --color-light-secondary: var(--color-dark-secondary);
+  --color-light-on-secondary: var(--color-dark-on-secondary);
+  --color-light-secondary-container: var(--color-dark-secondary-container);
+  --color-light-on-secondary-container: var(--color-dark-on-secondary-container);
+  --color-light-background: var(--color-dark-background);
+  --color-light-on-background: var(--color-dark-on-background);
+  --color-light-surface: var(--color-dark-surface);
+  --color-light-on-surface: var(--color-dark-on-surface);
+  --color-light-surface-container-low: var(--color-dark-surface-container-low);
+  --color-light-surface-container: var(--color-dark-surface-container);
+  --color-light-surface-container-high: var(--color-dark-surface-container-high);
+  --color-light-on-surface-variant: var(--color-dark-on-surface-variant);
+  --color-light-outline: var(--color-dark-outline);
+  --color-light-outline-variant: var(--color-dark-outline-variant);
+
+  /* Status surfaces: the light containers are near-white and would glow
+     against a dark canvas, so they get dark-tinted equivalents. */
+  --color-success: #4ade80;
+  --color-on-success: #052e16;
+  --color-success-container: #0b2a1b;
+  --color-on-success-container: #8ce8ac;
+  --color-warning: #fbbf24;
+  --color-on-warning: #2b1d0a;
+  --color-warning-container: #2b1d0a;
+  --color-on-warning-container: #f6ce86;
+  --color-error: #f87171;
+  --color-on-error: #2e1214;
+  --color-error-container: #2e1214;
+  --color-on-error-container: #f5a9a9;
+  --color-accent-container: #2a2317;
+  --color-on-accent-container: #e9d8b4;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+
+  /* Native form controls inherit the theme (many inputs only set borders). */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    background-color: var(--color-light-surface-container-low);
+    color: var(--color-light-on-surface);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-light-on-surface-variant);
+  }
+
+  select option {
+    background-color: var(--color-light-surface);
+    color: var(--color-light-on-surface);
+  }
+
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'] {
+    accent-color: var(--color-warm-champagne);
+  }
+
+  .dark ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .dark ::-webkit-scrollbar-track {
+    background: var(--color-dark-background);
+  }
+
+  .dark ::-webkit-scrollbar-thumb {
+    background: var(--color-dark-surface-container-high);
+    border-radius: 8px;
   }
 
   .material-symbols-outlined {
@@ -184,5 +271,46 @@
 @media print {
   .no-print {
     display: none !important;
+  }
+
+  /* Printed vouchers/reports always use the light palette: dark-mode text on
+     white paper would be unreadable. Resetting the dark-* tokens also resets
+     the remapped light-* tokens above. */
+  .dark {
+    color-scheme: light;
+
+    --color-dark-primary: #18181b;
+    --color-dark-on-primary: #ffffff;
+    --color-dark-primary-container: #f1f5f9;
+    --color-dark-on-primary-container: #0f172a;
+    --color-dark-secondary: #334155;
+    --color-dark-on-secondary: #ffffff;
+    --color-dark-secondary-container: #f1f5f9;
+    --color-dark-on-secondary-container: #1e293b;
+    --color-dark-background: #f8fafc;
+    --color-dark-on-background: #0f172a;
+    --color-dark-surface: #ffffff;
+    --color-dark-on-surface: #0f172a;
+    --color-dark-surface-container-low: #f8fafc;
+    --color-dark-surface-container: #f1f5f9;
+    --color-dark-surface-container-high: #e2e8f0;
+    --color-dark-on-surface-variant: #475569;
+    --color-dark-outline: #64748b;
+    --color-dark-outline-variant: #e2e8f0;
+
+    --color-success: #006e2d;
+    --color-on-success: #ffffff;
+    --color-success-container: #ecfdf3;
+    --color-on-success-container: #003914;
+    --color-warning: #904d00;
+    --color-on-warning: #ffffff;
+    --color-warning-container: #fef6e7;
+    --color-on-warning-container: #4d2600;
+    --color-error: #bf0715;
+    --color-on-error: #ffffff;
+    --color-error-container: #fef2f2;
+    --color-on-error-container: #690005;
+    --color-accent-container: #f5f0e6;
+    --color-on-accent-container: #3e2e08;
   }
 }

@@ -1,15 +1,33 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { useHotel } from '../context/HotelContext';
 import { DESIGN_IMAGES } from '../data/seedData';
 import { ConciergeInquiry, GalleryCategory, GalleryItem } from '../types/hotel';
 import { SafeImage } from './SafeImage';
+import {
+  EASE_OUT,
+  fadeUp,
+  modalBackdrop,
+  modalPanel,
+  revealOnScroll,
+  staggerContainer,
+  staggerItem,
+} from './motion';
 
 interface PublicWebsiteProps {
   onOpenAdmin: () => void;
+  darkMode: boolean;
+  onToggleTheme: () => void;
 }
 
-export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => {
+export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
+  onOpenAdmin,
+  darkMode,
+  onToggleTheme,
+}) => {
   const { website, rooms, foodItems, vehicles, gallery, submitInquiry } = useHotel();
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 180, damping: 30, restDelta: 0.001 });
 
   const [galleryFilter, setGalleryFilter] = useState<'all' | GalleryCategory>('all');
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
@@ -115,6 +133,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
 
   return (
     <div className="bg-light-background text-light-on-background font-body antialiased min-h-screen flex flex-col">
+      <motion.div
+        style={{ scaleX: progress }}
+        className="fixed top-0 left-0 right-0 h-0.5 origin-left bg-warm-champagne z-40 pointer-events-none no-print"
+      />
+
       {!website.published && (
         <div className="bg-warning-container text-on-warning-container border-b border-warning/20 px-page-margin py-gutter-xs text-center font-label text-label-sm flex items-center justify-center gap-gutter-md">
           <span>Draft Preview: Public Website is currently marked Unpublished in Admin Website Management.</span>
@@ -129,13 +152,18 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
       )}
 
       {/* Top Navigation (Strict 3-Zone Contract) */}
-      <header className="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <motion.header
+        initial={{ y: -20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: EASE_OUT }}
+        className="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant"
+      >
         <div className="max-w-7xl mx-auto px-page-margin py-gutter-md flex items-center justify-between gap-8">
           <a href="#hero" className="flex items-center gap-gutter-sm whitespace-nowrap shrink-0">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded bg-light-primary text-warm-champagne shrink-0">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded bg-deep-navy text-warm-champagne shrink-0">
               <span className="material-symbols-outlined text-headline-sm">apartment</span>
             </span>
-            <span className="font-headline text-headline-sm text-light-primary leading-none">
+            <span className="font-headline text-headline-sm text-light-on-surface leading-none">
               {website.hotelName}
             </span>
           </a>
@@ -176,21 +204,41 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
             </a>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-gutter-sm shrink-0">
+            <button
+              type="button"
+              aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={onToggleTheme}
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change shrink-0"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={darkMode ? 'light' : 'dark'}
+                  initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.2, ease: EASE_OUT }}
+                  className="material-symbols-outlined text-title-md"
+                >
+                  {darkMode ? 'light_mode' : 'dark_mode'}
+                </motion.span>
+              </AnimatePresence>
+            </button>
             <button
               type="button"
               onClick={() => openInquiryFor('Room Inquiry')}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-deep-navy/90 transition-colors duration-state-change font-label text-label-lg whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:opacity-90 transition-opacity duration-state-change font-label text-label-lg whitespace-nowrap shrink-0"
             >
               Contact Concierge
             </button>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section id="hero" className="relative bg-light-primary text-light-on-primary overflow-hidden">
+        <section id="hero" className="relative bg-deep-navy text-pure-white overflow-hidden">
           <div className="absolute inset-0">
             <SafeImage
               src={DESIGN_IMAGES.heroExterior}
@@ -201,37 +249,58 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
             <div className="absolute inset-0 bg-deep-navy/70" />
           </div>
 
-          <div className="relative max-w-7xl mx-auto px-page-margin py-section lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="relative max-w-7xl mx-auto px-page-margin py-section lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end"
+          >
             <div className="lg:col-span-8 flex flex-col gap-gutter-md">
-              <div className="inline-flex items-center gap-gutter-sm">
+              <motion.div variants={staggerItem} className="inline-flex items-center gap-gutter-sm">
                 <span className="w-8 h-0.5 bg-warm-champagne" />
                 <span className="font-label text-label-md text-warm-champagne tracking-widest">
                   {website.tagline}
                 </span>
-              </div>
-              <h1 className="font-headline text-display-lg text-light-on-primary text-balance max-w-2xl">
+              </motion.div>
+              <motion.h1
+                variants={fadeUp}
+                className="font-headline text-display-lg text-pure-white text-balance max-w-2xl"
+              >
                 {website.heroHeadline}
-              </h1>
-              <p className="font-body text-body-lg text-light-on-primary/90 max-w-prose text-pretty">
+              </motion.h1>
+              <motion.p
+                variants={fadeUp}
+                className="font-body text-body-lg text-pure-white/90 max-w-prose text-pretty"
+              >
                 {website.heroDescription}
-              </p>
-              <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-sm">
-                <a
+              </motion.p>
+              <motion.div
+                variants={staggerItem}
+                className="flex flex-wrap items-center gap-gutter-md pt-gutter-sm"
+              >
+                <motion.a
                   href="#rooms"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
                   className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-warm-champagne text-on-accent hover:bg-warm-champagne/90 transition-colors duration-state-change font-label text-label-lg whitespace-nowrap shrink-0"
                 >
                   Explore Rooms
-                </a>
-                <a
+                </motion.a>
+                <motion.a
                   href="#contact"
-                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-light-on-primary/40 text-light-on-primary hover:bg-light-on-primary/10 transition-colors duration-state-change font-label text-label-lg whitespace-nowrap shrink-0"
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.98 }}
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded border border-pure-white/40 text-pure-white hover:bg-pure-white/10 transition-colors duration-state-change font-label text-label-lg whitespace-nowrap shrink-0"
                 >
                   Reach Front Desk
-                </a>
-              </div>
+                </motion.a>
+              </motion.div>
             </div>
 
-            <div className="lg:col-span-4 bg-light-surface text-light-on-surface rounded-md p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm">
+            <motion.div
+              variants={fadeUp}
+              className="lg:col-span-4 bg-light-surface text-light-on-surface rounded-md p-gutter-lg border border-light-outline-variant shadow-sm flex flex-col gap-gutter-sm"
+            >
               <div className="flex items-center justify-between">
                 <span className="font-label text-label-md text-light-secondary">
                   Direct Reservations Desk
@@ -256,12 +325,16 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
                 <span className="material-symbols-outlined text-title-md">dashboard</span>
                 <span>Open Staff ERP Console</span>
               </button>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </section>
 
         {/* About the Hotel */}
-        <section id="about" className="py-section bg-light-surface border-b border-light-outline-variant">
+        <motion.section
+          {...revealOnScroll}
+          id="about"
+          className="py-section bg-light-surface border-b border-light-outline-variant"
+        >
           <div className="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div className="lg:col-span-6 flex flex-col gap-gutter-md">
               <span className="font-label text-label-md text-light-secondary tracking-wider">
@@ -332,10 +405,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Rooms & Suites Section (Live Synced with Admin Inventory) */}
-        <section id="rooms" className="py-section bg-light-background">
+        <motion.section {...revealOnScroll} id="rooms" className="py-section bg-light-background">
           <div className="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
@@ -354,9 +427,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
               {roomTiers.map((tier) => (
-                <article
+                <motion.article
                   key={tier.title}
-                  className="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden shadow-sm flex flex-col justify-between h-full"
+                  whileHover={{ y: -6 }}
+                  transition={{ duration: 0.25, ease: EASE_OUT }}
+                  className="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden shadow-sm hover:shadow-lg flex flex-col justify-between h-full transition-shadow"
                 >
                   <div>
                     <SafeImage
@@ -403,14 +478,18 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
                       Inquire
                     </button>
                   </div>
-                </article>
+                </motion.article>
               ))}
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Food & Beverage Section */}
-        <section id="dining" className="py-section bg-light-surface border-y border-light-outline-variant">
+        <motion.section
+          {...revealOnScroll}
+          id="dining"
+          className="py-section bg-light-surface border-y border-light-outline-variant"
+        >
           <div className="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
             <div className="lg:col-span-5">
               <div className="rounded-md overflow-hidden border border-light-outline-variant shadow-sm">
@@ -454,10 +533,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Vehicle Services Section */}
-        <section id="vehicles" className="py-section bg-light-background">
+        <motion.section {...revealOnScroll} id="vehicles" className="py-section bg-light-background">
           <div className="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-xl">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
               <div className="flex flex-col gap-gutter-xs">
@@ -476,9 +555,11 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
               {featuredFleet.map((vehicle) => (
-                <article
+                <motion.article
                   key={vehicle.id}
-                  className="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden shadow-sm flex flex-col justify-between h-full"
+                  whileHover={{ y: -6 }}
+                  transition={{ duration: 0.25, ease: EASE_OUT }}
+                  className="bg-light-surface border border-light-outline-variant rounded-md overflow-hidden shadow-sm hover:shadow-lg flex flex-col justify-between h-full transition-shadow"
                 >
                   <div>
                     <SafeImage
@@ -519,14 +600,18 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
                       Request Transfer
                     </button>
                   </div>
-                </article>
+                </motion.article>
               ))}
             </div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Gallery Section */}
-        <section id="gallery" className="py-section bg-light-surface border-t border-light-outline-variant">
+        <motion.section
+          {...revealOnScroll}
+          id="gallery"
+          className="py-section bg-light-surface border-t border-light-outline-variant"
+        >
           <div className="max-w-7xl mx-auto px-page-margin flex flex-col gap-gutter-lg">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
               <div>
@@ -555,47 +640,69 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
                     key={tab.id}
                     type="button"
                     onClick={() => setGalleryFilter(tab.id)}
-                    className={`px-gutter-md py-gutter-xs rounded text-label-md font-label transition-colors duration-state-change whitespace-nowrap shrink-0 ${
+                    className={`relative px-gutter-md py-gutter-xs rounded text-label-md font-label transition-colors duration-state-change whitespace-nowrap shrink-0 ${
                       galleryFilter === tab.id
-                        ? 'bg-light-primary text-light-on-primary'
+                        ? 'text-light-on-primary dark:text-dark-on-primary'
                         : 'bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high'
                     }`}
                   >
-                    {tab.label}
+                    {galleryFilter === tab.id && (
+                      <motion.span
+                        layoutId="public-gallery-tab"
+                        className="absolute inset-0 rounded bg-light-primary"
+                        transition={{ type: 'spring', stiffness: 520, damping: 40 }}
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md">
-              {visibleGallery.map((item) => (
-                <figure
-                  key={item.id}
-                  onClick={() => setLightboxItem(item)}
-                  className="group cursor-pointer rounded-md overflow-hidden border border-light-outline-variant relative"
-                >
-                  <SafeImage
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="w-full h-56 object-cover group-hover:scale-[1.02] transition-transform duration-state-change"
-                    fallbackIcon="photo_library"
-                  />
-                  <figcaption className="px-gutter-md py-gutter-sm bg-light-surface border-t border-light-outline-variant flex items-center justify-between text-body-sm">
-                    <span className="text-light-on-surface font-label text-label-md truncate">
-                      {item.title}
-                    </span>
-                    <span className="text-light-on-surface-variant capitalize text-label-sm">
-                      {item.category}
-                    </span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <motion.div
+              layout
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-md"
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
+                {visibleGallery.map((item) => (
+                  <motion.figure
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ duration: 0.25, ease: EASE_OUT }}
+                    whileHover={{ y: -4 }}
+                    onClick={() => setLightboxItem(item)}
+                    className="group cursor-pointer rounded-md overflow-hidden border border-light-outline-variant relative bg-light-surface"
+                  >
+                    <SafeImage
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="w-full h-56 object-cover group-hover:scale-[1.03] transition-transform duration-state-change"
+                      fallbackIcon="photo_library"
+                    />
+                    <figcaption className="px-gutter-md py-gutter-sm bg-light-surface border-t border-light-outline-variant flex items-center justify-between text-body-sm">
+                      <span className="text-light-on-surface font-label text-label-md truncate">
+                        {item.title}
+                      </span>
+                      <span className="text-light-on-surface-variant capitalize text-label-sm">
+                        {item.category}
+                      </span>
+                    </figcaption>
+                  </motion.figure>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           </div>
-        </section>
+        </motion.section>
 
         {/* Contact Us Section */}
-        <section id="contact" className="py-section bg-light-background border-t border-light-outline-variant">
+        <motion.section
+          {...revealOnScroll}
+          id="contact"
+          className="py-section bg-light-background border-t border-light-outline-variant"
+        >
           <div className="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
             <div className="lg:col-span-5 flex flex-col gap-gutter-md">
               <span className="font-label text-label-md text-light-secondary tracking-wider">
@@ -709,26 +816,26 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
               </div>
             </div>
           </div>
-        </section>
+        </motion.section>
       </main>
 
-      {/* Footer */}
-      <footer className="bg-light-primary text-light-on-primary py-gutter-xl">
+      {/* Footer (intentionally dark in both themes) */}
+      <footer className="bg-deep-navy text-pure-white py-gutter-xl">
         <div className="max-w-7xl mx-auto px-page-margin flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
           <div className="flex items-center gap-gutter-sm">
             <span className="inline-flex items-center justify-center w-8 h-8 rounded bg-warm-champagne text-on-accent shrink-0">
               <span className="material-symbols-outlined text-title-md">apartment</span>
             </span>
             <div>
-              <p className="font-headline text-headline-sm text-light-on-primary">
+              <p className="font-headline text-headline-sm text-pure-white">
                 {website.hotelName} Hotel
               </p>
-              <p className="font-body text-body-sm text-light-on-primary/75">
+              <p className="font-body text-body-sm text-pure-white/75">
                 © 2026 Aurelia Hospitality Group. All rights reserved.
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-gutter-lg text-body-sm text-light-on-primary/85">
+          <div className="flex flex-wrap items-center gap-gutter-lg text-body-sm text-pure-white/85">
             <a href="#about" className="hover:text-warm-champagne">
               About
             </a>
@@ -759,15 +866,26 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
       </footer>
 
       {/* Lightbox Modal */}
-      {lightboxItem && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/75 flex items-center justify-center p-gutter-md"
-          onClick={() => setLightboxItem(null)}
-        >
-          <div
-            className="bg-light-surface border border-light-outline-variant rounded-md max-w-3xl w-full overflow-hidden shadow-lg"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {lightboxItem && (
+          <motion.div
+            key="lightbox-backdrop"
+            variants={modalBackdrop}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 bg-deep-navy/75 flex items-center justify-center p-gutter-md"
+            onClick={() => setLightboxItem(null)}
           >
+            <motion.div
+              key={lightboxItem.id}
+              variants={modalPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bg-light-surface border border-light-outline-variant rounded-md max-w-3xl w-full overflow-hidden shadow-lg"
+              onClick={(e) => e.stopPropagation()}
+            >
             <SafeImage
               src={lightboxItem.imageUrl}
               alt={lightboxItem.title}
@@ -790,20 +908,32 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
                 Close
               </button>
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Concierge Inquiry Modal */}
-      {inquiryModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/60 flex items-center justify-center p-gutter-md"
-          onClick={() => setInquiryModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface border border-light-outline-variant rounded-md max-w-lg w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {inquiryModalOpen && (
+          <motion.div
+            key="inquiry-backdrop"
+            variants={modalBackdrop}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="fixed inset-0 z-50 bg-deep-navy/60 flex items-center justify-center p-gutter-md"
+            onClick={() => setInquiryModalOpen(false)}
           >
+            <motion.div
+              key="inquiry-panel"
+              variants={modalPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="bg-light-surface border border-light-outline-variant rounded-md max-w-lg w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <div>
                 <h2 className="font-headline text-headline-md text-light-on-surface">
@@ -919,9 +1049,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({ onOpenAdmin }) => 
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };

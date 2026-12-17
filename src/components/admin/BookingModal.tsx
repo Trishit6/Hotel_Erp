@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { calcNights, useHotel } from '../../context/HotelContext';
 import { BookingStatus, RoomBooking } from '../../types/hotel';
+import { modalBackdrop, modalPanel } from '../motion';
 
 interface BookingModalProps {
   open: boolean;
@@ -83,8 +85,6 @@ export const BookingModal: React.FC<BookingModalProps> = ({
     return Math.max(0, nights * selectedRoom.pricePerNight + adj);
   }, [selectedRoom, checkIn, checkOut, discountOrExtra]);
 
-  if (!open) return null;
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (editingBooking) {
@@ -129,14 +129,26 @@ export const BookingModal: React.FC<BookingModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-      onClick={onClose}
-    >
-      <div
-        className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md max-w-2xl w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="booking-modal-backdrop"
+          variants={modalBackdrop}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
+          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
+          onClick={onClose}
+        >
+          <motion.div
+            key="booking-modal-panel"
+            variants={modalPanel}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md max-w-2xl w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md max-h-[90vh] overflow-y-auto"
+            onClick={(e) => e.stopPropagation()}
+          >
         <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
           <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
             {editingBooking ? `Edit Booking ${editingBooking.id}` : 'Create Manual Room Booking'}
@@ -317,7 +329,9 @@ export const BookingModal: React.FC<BookingModalProps> = ({
             </div>
           </div>
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

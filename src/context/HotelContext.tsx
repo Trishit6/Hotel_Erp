@@ -23,25 +23,26 @@ import {
   WebsiteSettings,
 } from '../types/hotel';
 import {
+  DEMO_BOOKINGS as INITIAL_BOOKINGS,
+  DEMO_CUSTOMERS as INITIAL_CUSTOMERS,
+  DEMO_EXPENSES as INITIAL_EXPENSES,
+  DEMO_FOOD_ITEMS as INITIAL_FOOD_ITEMS,
+  DEMO_FOOD_ORDERS as INITIAL_FOOD_ORDERS,
+  DEMO_GALLERY as INITIAL_GALLERY,
+  DEMO_HOUSEKEEPING as INITIAL_HOUSEKEEPING,
+  DEMO_INQUIRIES as INITIAL_INQUIRIES,
+  DEMO_MAINTENANCE as INITIAL_MAINTENANCE,
+  DEMO_PAYMENTS as INITIAL_PAYMENTS,
+  DEMO_ROOMS as INITIAL_ROOMS,
+  DEMO_STOCK_MOVEMENTS as INITIAL_STOCK_MOVEMENTS,
+  DEMO_VEHICLE_BOOKINGS as INITIAL_VEHICLE_BOOKINGS,
+  DEMO_VEHICLES as INITIAL_VEHICLES,
+  DEMO_WEBSITE_SETTINGS as INITIAL_WEBSITE_SETTINGS,
   DESIGN_IMAGES,
-  INITIAL_BOOKINGS,
-  INITIAL_CUSTOMERS,
-  INITIAL_EXPENSES,
-  INITIAL_FOOD_ITEMS,
-  INITIAL_FOOD_ORDERS,
-  INITIAL_GALLERY,
-  INITIAL_HOUSEKEEPING,
-  INITIAL_INQUIRIES,
-  INITIAL_MAINTENANCE,
-  INITIAL_PAYMENTS,
-  INITIAL_ROOMS,
-  INITIAL_STOCK_MOVEMENTS,
-  INITIAL_VEHICLES,
-  INITIAL_VEHICLE_BOOKINGS,
-  INITIAL_WEBSITE_SETTINGS,
-} from '../data/seedData';
+} from '../data/demoSeed';
 
-const STORAGE_KEY = 'aurelia_erp_state_v1';
+const STORAGE_KEY = 'aurelia_erp_state_v2';
+const LEGACY_STORAGE_KEY = 'aurelia_erp_state_v1';
 
 interface PersistedState {
   rooms: Room[];
@@ -115,6 +116,16 @@ export function calcNights(checkIn: string, checkOut: string): number {
   const end = new Date(checkOut + 'T00:00:00');
   const diff = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
   return Math.max(1, diff);
+}
+
+/** Generates the next sequential ID for a prefix by scanning existing numeric suffixes. */
+export function nextEntityId(prefix: string, records: Array<{ id: string }>): string {
+  let max = 0;
+  for (const rec of records) {
+    const match = /(\d+)$/.exec(rec.id);
+    if (match) max = Math.max(max, Number(match[1]));
+  }
+  return `${prefix}-${max + 1}`;
 }
 
 interface ActionResult {
@@ -333,8 +344,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const nights = calcNights(input.checkIn, input.checkOut);
       const totalAmount = Math.max(0, nights * room.pricePerNight + input.discountOrExtra);
       const paidAmount = Math.max(0, Math.min(totalAmount, input.advancePayment));
-      const nextNum = 2056 + state.bookings.length;
-      const bookingId = `BK-${nextNum}`;
+      const bookingId = nextEntityId('BK', state.bookings);
       const bookingStatus: BookingStatus = input.status ?? 'Confirmed';
 
       const newBooking: RoomBooking = {
@@ -368,7 +378,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         paidAmount > 0
           ? [
               {
-                id: `PAY-${905 + state.payments.length}`,
+                id: nextEntityId('PAY', state.payments),
                 referenceId: bookingId,
                 guestName: newBooking.guestName,
                 category: 'Deposit',
@@ -421,7 +431,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notify(`Booking ${bookingId} created for ${newBooking.guestName}.`);
       return { ok: true };
     },
-    [isRoomBookableForRange, state.rooms, state.bookings.length, state.payments.length, state.customers, notify]
+    [isRoomBookableForRange, state.rooms, state.bookings, state.payments, state.customers, notify]
   );
 
   const updateBooking = useCallback(
@@ -478,7 +488,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           status === 'Checked Out'
             ? [
                 {
-                  id: `HK-${105 + prev.housekeeping.length}`,
+                  id: nextEntityId('HK', prev.housekeeping),
                   roomNumber: booking.roomNumber,
                   roomType:
                     prev.rooms.find((r) => r.id === booking.roomId)?.type ?? 'Standard',
@@ -525,7 +535,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ),
         payments: [
           {
-            id: `PAY-${905 + prev.payments.length}`,
+            id: nextEntityId('PAY', prev.payments),
             referenceId: bookingId,
             guestName: booking.guestName,
             category: 'Room Booking',
@@ -636,7 +646,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         };
       });
       const totalAmount = orderItems.reduce((sum, i) => sum + i.qty * i.unitPrice, 0);
-      const orderId = `FO-${820 + state.foodOrders.length}`;
+      const orderId = nextEntityId('FO', state.foodOrders);
 
       const newOrder: FoodOrder = {
         id: orderId,
@@ -675,7 +685,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         payments: input.chargedToRoom
           ? [
               {
-                id: `PAY-${905 + prev.payments.length}`,
+                id: nextEntityId('PAY', prev.payments),
                 referenceId: orderId,
                 guestName: input.guestName,
                 category: 'Food & Beverage',
@@ -691,7 +701,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notify(`Food order ${orderId} created and inventory deducted.`);
       return { ok: true };
     },
-    [state.foodItems, state.foodOrders.length, notify]
+    [state.foodItems, state.foodOrders, notify]
   );
 
   const updateFoodOrderStatus = useCallback(
@@ -788,7 +798,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ) + 1
       );
       const totalAmount = days * vehicle.ratePerDay;
-      const vbId = `VB-${109 + state.vehicleBookings.length}`;
+      const vbId = nextEntityId('VB', state.vehicleBookings);
 
       setState((prev) => ({
         ...prev,
@@ -813,7 +823,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ),
         payments: [
           {
-            id: `PAY-${905 + prev.payments.length}`,
+            id: nextEntityId('PAY', prev.payments),
             referenceId: vbId,
             guestName: input.guestName,
             category: 'Vehicle Rental',
@@ -828,7 +838,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       notify(`Chauffeur dispatch ${vbId} scheduled.`);
       return { ok: true };
     },
-    [state.vehicles, state.vehicleBookings.length, notify]
+    [state.vehicles, state.vehicleBookings, notify]
   );
 
   const updateVehicleBookingStatus = useCallback(
@@ -883,7 +893,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         payments: [
           {
             ...payment,
-            id: `PAY-${905 + prev.payments.length}`,
+            id: nextEntityId('PAY', prev.payments),
             timestamp: 'Just now',
           },
           ...prev.payments,
@@ -899,7 +909,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setState((prev) => ({
         ...prev,
         expenses: [
-          { ...expense, id: `EXP-${413 + prev.expenses.length}` },
+          { ...expense, id: nextEntityId('EXP', prev.expenses) },
           ...prev.expenses,
         ],
       }));
@@ -944,7 +954,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         housekeeping: [
           {
             ...task,
-            id: `HK-${105 + prev.housekeeping.length}`,
+            id: nextEntityId('HK', prev.housekeeping),
             updatedAt: 'Just now',
           },
           ...prev.housekeeping,
@@ -962,7 +972,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         maintenance: [
           {
             ...ticket,
-            id: `MT-${205 + prev.maintenance.length}`,
+            id: nextEntityId('MT', prev.maintenance),
             createdAt: '2026-12-16',
           },
           ...prev.maintenance,
@@ -1052,7 +1062,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         inquiries: [
           {
             ...inquiry,
-            id: `INQ-${102 + prev.inquiries.length}`,
+            id: nextEntityId('INQ', prev.inquiries),
             createdAt: 'Just now',
             resolved: false,
           },
@@ -1079,6 +1089,7 @@ export const HotelProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const resetDemoData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
     setState({
       rooms: INITIAL_ROOMS,
       bookings: INITIAL_BOOKINGS,

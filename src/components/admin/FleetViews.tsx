@@ -1,8 +1,11 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useHotel } from '../../context/HotelContext';
 import { DESIGN_IMAGES } from '../../data/seedData';
-import { Vehicle, VehicleStatus } from '../../types/hotel';
+import { Vehicle, VehicleBooking, VehicleStatus } from '../../types/hotel';
 import { SafeImage } from '../SafeImage';
+import { Modal, Pagination } from './AdminUi';
+
+const DISPATCH_PAGE_SIZE = 12;
 
 export const VehiclesView: React.FC<{ onScheduleTransfer: () => void }> = ({
   onScheduleTransfer,
@@ -117,15 +120,7 @@ export const VehiclesView: React.FC<{ onScheduleTransfer: () => void }> = ({
         ))}
       </div>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant rounded-md max-w-md w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="max-w-md">
             <div className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <h2 className="font-headline text-headline-md">Add Fleet Vehicle</h2>
               <button type="button" onClick={() => setModalOpen(false)}>
@@ -226,9 +221,7 @@ export const VehiclesView: React.FC<{ onScheduleTransfer: () => void }> = ({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };
@@ -237,6 +230,9 @@ export const VehicleBookingsView: React.FC = () => {
   const { vehicles, vehicleBookings, createVehicleBooking, updateVehicleBookingStatus } =
     useHotel();
   const [modalOpen, setModalOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | VehicleBooking['status']>('all');
+  const [page, setPage] = useState(1);
   const [vehicleId, setVehicleId] = useState(vehicles[0]?.id ?? '');
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
@@ -267,6 +263,24 @@ export const VehicleBookingsView: React.FC = () => {
     setGuestPhone('');
   };
 
+  const filteredBookings = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return vehicleBookings.filter((vb) => {
+      if (statusFilter !== 'all' && vb.status !== statusFilter) return false;
+      if (!q) return true;
+      return `${vb.id} ${vb.vehicleModel} ${vb.guestName} ${vb.pickupLocation} ${vb.driverName}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [vehicleBookings, search, statusFilter]);
+
+  const dispatchTotalPages = Math.max(1, Math.ceil(filteredBookings.length / DISPATCH_PAGE_SIZE));
+  const dispatchPage = Math.min(page, dispatchTotalPages);
+  const pagedBookings = filteredBookings.slice(
+    (dispatchPage - 1) * DISPATCH_PAGE_SIZE,
+    dispatchPage * DISPATCH_PAGE_SIZE
+  );
+
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
@@ -292,7 +306,40 @@ export const VehicleBookingsView: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-x-auto shadow-sm">
+      <div className="flex flex-wrap items-center gap-gutter-sm">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          placeholder="Search dispatch, guest, vehicle..."
+          aria-label="Search vehicle bookings"
+          className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs w-64"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value as 'all' | VehicleBooking['status']);
+            setPage(1);
+          }}
+          aria-label="Filter vehicle bookings by status"
+          className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs"
+        >
+          <option value="all">All Statuses</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Active">Active</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          {filteredBookings.length} of {vehicleBookings.length} dispatches
+        </span>
+      </div>
+
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -320,7 +367,7 @@ export const VehicleBookingsView: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-light-outline-variant">
-            {vehicleBookings.map((vb) => (
+            {pagedBookings.map((vb) => (
               <tr key={vb.id}>
                 <td className="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">
                   {vb.id}
@@ -380,17 +427,16 @@ export const VehicleBookingsView: React.FC = () => {
             ))}
           </tbody>
         </table>
+        </div>
+        <Pagination
+          page={dispatchPage}
+          pageSize={DISPATCH_PAGE_SIZE}
+          total={filteredBookings.length}
+          onPageChange={setPage}
+        />
       </div>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant rounded-md max-w-lg w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="max-w-lg">
             <div className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <h2 className="font-headline text-headline-md">Schedule Chauffeur Dispatch</h2>
               <button type="button" onClick={() => setModalOpen(false)}>
@@ -504,9 +550,7 @@ export const VehicleBookingsView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

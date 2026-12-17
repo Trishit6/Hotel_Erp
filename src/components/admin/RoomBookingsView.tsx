@@ -1,6 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { calcNights, useHotel } from '../../context/HotelContext';
 import { BookingStatus, PaymentRecord, RoomBooking } from '../../types/hotel';
+import { Modal, Pagination } from './AdminUi';
+
+const BOOKINGS_PAGE_SIZE = 10;
 
 interface RoomBookingsViewProps {
   onOpenNewBooking: () => void;
@@ -43,6 +46,8 @@ export const RoomBookingsView: React.FC<RoomBookingsViewProps> = ({
   const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
   const [weekIdx, setWeekIdx] = useState(0);
   const [statusFilter, setStatusFilter] = useState<'all' | BookingStatus>('all');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [receiptBooking, setReceiptBooking] = useState<RoomBooking | null>(null);
   const [payAmount, setPayAmount] = useState('');
   const [payMethod, setPayMethod] = useState<PaymentRecord['method']>('Card');
@@ -60,8 +65,22 @@ export const RoomBookingsView: React.FC<RoomBookingsViewProps> = ({
   }, [rooms, bookings]);
 
   const filteredBookings = useMemo(() => {
-    return bookings.filter((b) => statusFilter === 'all' || b.status === statusFilter);
-  }, [bookings, statusFilter]);
+    const q = search.trim().toLowerCase();
+    return bookings.filter((b) => {
+      if (statusFilter !== 'all' && b.status !== statusFilter) return false;
+      if (!q) return true;
+      return `${b.id} ${b.guestName} ${b.guestPhone} ${b.roomLabel} ${b.roomNumber}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [bookings, statusFilter, search]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredBookings.length / BOOKINGS_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedBookings = filteredBookings.slice(
+    (currentPage - 1) * BOOKINGS_PAGE_SIZE,
+    currentPage * BOOKINGS_PAGE_SIZE
+  );
 
   const getStatusBadge = (status: BookingStatus) => {
     switch (status) {
@@ -307,10 +326,24 @@ export const RoomBookingsView: React.FC<RoomBookingsViewProps> = ({
             All Reservations ({filteredBookings.length})
           </h2>
           <div className="flex flex-wrap items-center gap-gutter-sm">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Search reservations"
+              placeholder="Search guest, room, booking #..."
+              className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface text-body-sm px-gutter-sm py-gutter-xs w-56"
+            />
             <select
               aria-label="Filter bookings by status"
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as 'all' | BookingStatus)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as 'all' | BookingStatus);
+                setPage(1);
+              }}
               className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface text-body-sm px-gutter-sm py-gutter-xs"
             >
               <option value="all">All Statuses</option>
@@ -323,7 +356,8 @@ export const RoomBookingsView: React.FC<RoomBookingsViewProps> = ({
           </div>
         </div>
 
-        <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-x-auto shadow-sm">
+        <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-sm overflow-hidden">
+          <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
               <tr>
@@ -351,7 +385,7 @@ export const RoomBookingsView: React.FC<RoomBookingsViewProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-              {filteredBookings.map((b) => {
+              {pagedBookings.map((b) => {
                 const nights = calcNights(b.checkIn, b.checkOut);
                 const balance = Math.max(0, b.totalAmount - b.paidAmount);
                 return (
@@ -445,19 +479,24 @@ export const RoomBookingsView: React.FC<RoomBookingsViewProps> = ({
               })}
             </tbody>
           </table>
+          </div>
+          <Pagination
+            page={currentPage}
+            pageSize={BOOKINGS_PAGE_SIZE}
+            total={filteredBookings.length}
+            onPageChange={setPage}
+          />
         </div>
       </section>
 
       {/* Receipt & Payment Settlement Modal */}
-      {receiptBooking && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setReceiptBooking(null)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md max-w-lg w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal
+        open={Boolean(receiptBooking)}
+        onClose={() => setReceiptBooking(null)}
+        maxWidth="max-w-lg"
+      >
+        {receiptBooking && (
+          <>
             <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
               <div>
                 <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
@@ -563,9 +602,9 @@ export const RoomBookingsView: React.FC<RoomBookingsViewProps> = ({
                 Close
               </button>
             </div>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </Modal>
     </div>
   );
 };

@@ -37,7 +37,7 @@ export const INITIAL_WEBSITE_SETTINGS: WebsiteSettings = {
   tagline: 'Lakeview Promenade • Est. 1928',
   heroHeadline: 'Timeless hospitality in the heart of the city.',
   heroDescription:
-    'Welcome to Aurelia Grand Hotel. Discover twenty thoughtfully appointed rooms, curated seasonal dining at The Veranda, and private chauffeur-driven fleet services managed directly by our concierge desk.',
+    'Welcome to Aurelia Grand Hotel. Discover forty-eight thoughtfully appointed rooms and suites, curated seasonal dining at The Veranda, and private chauffeur-driven fleet services managed directly by our concierge desk.',
   aboutHeadline: 'Architectural calm, attentive service, and every comfort under one roof.',
   aboutDescription:
     'Restored with natural oak, travertine stone, and muted coastal tones, Aurelia Grand pairs historic charm with quiet modern efficiency. Whether visiting for executive travel or a weekend retreat, our staff coordinates every detail of your stay.',

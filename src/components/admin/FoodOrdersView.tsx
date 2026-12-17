@@ -1,11 +1,17 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useHotel } from '../../context/HotelContext';
 import { FoodOrderStatus } from '../../types/hotel';
+import { Modal, Pagination } from './AdminUi';
+
+const ORDERS_PAGE_SIZE = 12;
 
 export const FoodOrdersView: React.FC = () => {
   const { foodOrders, foodItems, createFoodOrder, updateFoodOrderStatus } = useHotel();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<'all' | FoodOrderStatus>('all');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
   const [roomNumber, setRoomNumber] = useState('Suite 401');
   const [guestName, setGuestName] = useState('Marcus Sterling');
   const [selectedFoodId, setSelectedFoodId] = useState(foodItems[0]?.id ?? '');
@@ -43,6 +49,26 @@ export const FoodOrdersView: React.FC = () => {
     }
   };
 
+  const filteredOrders = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return foodOrders.filter((order) => {
+      if (statusFilter !== 'all' && order.status !== statusFilter) return false;
+      if (!q) return true;
+      return `${order.id} ${order.roomNumber} ${order.guestName} ${order.items
+        .map((i) => i.name)
+        .join(' ')}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [foodOrders, search, statusFilter]);
+
+  const ordersTotalPages = Math.max(1, Math.ceil(filteredOrders.length / ORDERS_PAGE_SIZE));
+  const ordersPage = Math.min(page, ordersTotalPages);
+  const pagedOrders = filteredOrders.slice(
+    (ordersPage - 1) * ORDERS_PAGE_SIZE,
+    ordersPage * ORDERS_PAGE_SIZE
+  );
+
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
@@ -68,7 +94,40 @@ export const FoodOrdersView: React.FC = () => {
         </button>
       </div>
 
-      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-x-auto shadow-sm">
+      <div className="flex flex-wrap items-center gap-gutter-sm">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
+          placeholder="Search orders, guest, room..."
+          aria-label="Search food orders"
+          className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs w-64"
+        />
+        <select
+          value={statusFilter}
+          onChange={(e) => {
+            setStatusFilter(e.target.value as 'all' | FoodOrderStatus);
+            setPage(1);
+          }}
+          aria-label="Filter food orders by status"
+          className="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-body-sm px-gutter-sm py-gutter-xs"
+        >
+          <option value="all">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Preparing">Preparing</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">
+          {filteredOrders.length} of {foodOrders.length} orders
+        </span>
+      </div>
+
+      <div className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md overflow-hidden shadow-sm">
+        <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low dark:bg-dark-surface-container-low border-b border-light-outline-variant dark:border-dark-outline-variant">
             <tr>
@@ -93,7 +152,7 @@ export const FoodOrdersView: React.FC = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-            {foodOrders.map((order) => (
+            {pagedOrders.map((order) => (
               <tr key={order.id}>
                 <td className="px-gutter-md py-gutter-sm font-mono text-mono-md tabular-nums">
                   {order.id}
@@ -143,17 +202,16 @@ export const FoodOrdersView: React.FC = () => {
             ))}
           </tbody>
         </table>
+        </div>
+        <Pagination
+          page={ordersPage}
+          pageSize={ORDERS_PAGE_SIZE}
+          total={filteredOrders.length}
+          onPageChange={setPage}
+        />
       </div>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant rounded-md max-w-md w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="max-w-md">
             <div className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <h2 className="font-headline text-headline-md">Create Food Order</h2>
               <button type="button" onClick={() => setModalOpen(false)}>
@@ -244,9 +302,7 @@ export const FoodOrdersView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

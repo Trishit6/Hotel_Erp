@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useHotel } from '../../context/HotelContext';
 import { AdminModule } from '../../types/hotel';
+import { EASE_OUT } from '../motion';
 
 interface NavItem {
   id: AdminModule;
@@ -134,21 +136,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
   return (
     <div className="min-h-screen flex bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background">
-      {/* Collapsible Admin Sidebar (16 Modules) */}
+      {/* Collapsible Admin Sidebar (16 Modules) — stays deep navy in both themes */}
       <aside
         className={`${
           sidebarCollapsed ? 'w-20' : 'w-64'
-        } shrink-0 bg-light-primary text-light-on-primary min-h-screen flex flex-col justify-between border-r border-light-outline-variant/20 transition-all duration-state-change no-print`}
+        } shrink-0 bg-deep-navy text-pure-white min-h-screen flex flex-col justify-between border-r border-pure-white/10 transition-[width] duration-300 ease-out no-print`}
       >
         <div>
-          <div className="px-gutter-md py-gutter-lg flex items-center justify-between border-b border-light-on-primary/15">
+          <div className="px-gutter-md py-gutter-lg flex items-center justify-between border-b border-pure-white/10">
             <div className="flex items-center gap-gutter-sm overflow-hidden">
               <span className="inline-flex items-center justify-center w-8 h-8 rounded bg-warm-champagne text-on-accent shrink-0">
                 <span className="material-symbols-outlined text-title-md">apartment</span>
               </span>
               {!sidebarCollapsed && (
                 <div className="truncate">
-                  <span className="font-headline text-headline-sm text-light-on-primary block leading-none">
+                  <span className="font-headline text-headline-sm text-pure-white block leading-none">
                     Aurelia ERP
                   </span>
                   <span className="font-label text-label-sm text-warm-champagne">
@@ -168,19 +170,28 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   type="button"
                   title={sidebarCollapsed ? item.label : undefined}
                   onClick={() => onSelectModule(item.id)}
-                  className={`w-full flex items-center ${
+                  className={`relative w-full flex items-center ${
                     sidebarCollapsed ? 'justify-center' : ''
                   } gap-gutter-sm px-gutter-sm py-gutter-xs rounded text-left transition-colors duration-state-change whitespace-nowrap ${
                     active
-                      ? 'bg-light-secondary text-light-on-secondary'
-                      : 'text-light-on-primary/85 hover:bg-light-on-primary/10'
+                      ? 'text-pure-white'
+                      : 'text-pure-white/70 hover:text-pure-white hover:bg-pure-white/5'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-title-md shrink-0">
+                  {active && (
+                    <motion.span
+                      layoutId="admin-nav-active"
+                      className="absolute inset-0 rounded bg-muted-teal"
+                      transition={{ type: 'spring', stiffness: 520, damping: 42 }}
+                    />
+                  )}
+                  <span className="relative z-10 material-symbols-outlined text-title-md shrink-0">
                     {item.icon}
                   </span>
                   {!sidebarCollapsed && (
-                    <span className="font-label text-label-md truncate">{item.label}</span>
+                    <span className="relative z-10 font-label text-label-md truncate">
+                      {item.label}
+                    </span>
                   )}
                 </button>
               );
@@ -188,14 +199,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           </nav>
         </div>
 
-        <div className="p-gutter-md border-t border-light-on-primary/15 flex flex-col gap-gutter-sm">
+        <div className="p-gutter-md border-t border-pure-white/10 flex flex-col gap-gutter-sm">
           <button
             type="button"
             onClick={onOpenPublicSite}
             title="View Public Hotel Website"
             className={`w-full flex items-center ${
               sidebarCollapsed ? 'justify-center' : ''
-            } gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-light-on-primary/20 text-warm-champagne hover:bg-light-on-primary/10 transition-colors whitespace-nowrap`}
+            } gap-gutter-sm px-gutter-sm py-gutter-xs rounded border border-pure-white/20 text-warm-champagne hover:bg-pure-white/10 transition-colors whitespace-nowrap`}
           >
             <span className="material-symbols-outlined text-title-md shrink-0">open_in_new</span>
             {!sidebarCollapsed && (
@@ -204,15 +215,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           </button>
 
           <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : ''} gap-gutter-sm`}>
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-md shrink-0">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-warm-champagne text-on-accent font-label text-label-md shrink-0">
               ER
             </span>
             {!sidebarCollapsed && (
               <div className="truncate">
-                <p className="font-label text-label-md text-light-on-primary leading-tight">
+                <p className="font-label text-label-md text-pure-white leading-tight">
                   Elena Rostova
                 </p>
-                <p className="font-body text-body-sm text-light-on-primary/70">
+                <p className="font-body text-body-sm text-pure-white/60">
                   Single Admin Role
                 </p>
               </div>
@@ -265,28 +276,36 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 aria-label="Global admin search"
                 className="pl-9 pr-gutter-md py-gutter-xs w-64 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant"
               />
-              {searchResults.length > 0 && (
-                <div className="absolute right-0 mt-1 w-80 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-lg z-40 divide-y divide-light-outline-variant dark:divide-dark-outline-variant">
-                  {searchResults.map((res) => (
-                    <button
-                      key={res.id}
-                      type="button"
-                      onClick={() => {
-                        onSelectModule(res.module);
-                        setSearchQuery('');
-                      }}
-                      className="w-full text-left px-gutter-md py-gutter-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex flex-col"
-                    >
-                      <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                        {res.label}
-                      </span>
-                      <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        {res.sub}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {searchResults.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT }}
+                    className="absolute right-0 mt-1 w-80 origin-top-right bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-lg z-40 divide-y divide-light-outline-variant dark:divide-dark-outline-variant"
+                  >
+                    {searchResults.map((res) => (
+                      <button
+                        key={res.id}
+                        type="button"
+                        onClick={() => {
+                          onSelectModule(res.module);
+                          setSearchQuery('');
+                        }}
+                        className="w-full text-left px-gutter-md py-gutter-sm hover:bg-light-surface-container dark:hover:bg-dark-surface-container flex flex-col"
+                      >
+                        <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                          {res.label}
+                        </span>
+                        <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                          {res.sub}
+                        </span>
+                      </button>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <button
@@ -316,8 +335,15 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 )}
               </button>
 
-              {notificationsOpen && (
-                <div className="absolute right-0 mt-2 w-80 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-lg z-40">
+              <AnimatePresence>
+                {notificationsOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: EASE_OUT }}
+                    className="absolute right-0 mt-2 w-80 origin-top-right bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md shadow-lg z-40"
+                  >
                   <div className="px-gutter-md py-gutter-sm border-b border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between">
                     <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
                       Active Operational Alerts
@@ -354,8 +380,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                       ))
                     )}
                   </div>
-                </div>
-              )}
+                </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <button
@@ -372,7 +399,20 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         </header>
 
         {/* Main Viewport */}
-        <main className="p-gutter-lg flex flex-col gap-gutter-lg flex-1">{children}</main>
+        <main className="p-gutter-lg flex flex-col gap-gutter-lg flex-1">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeModule}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
+              className="flex flex-col gap-gutter-lg flex-1"
+            >
+              {children}
+            </motion.div>
+          </AnimatePresence>
+        </main>
       </div>
     </div>
   );

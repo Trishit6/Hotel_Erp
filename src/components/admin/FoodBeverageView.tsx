@@ -3,6 +3,7 @@ import { useHotel } from '../../context/HotelContext';
 import { DESIGN_IMAGES } from '../../data/seedData';
 import { FoodCategory, FoodItem } from '../../types/hotel';
 import { SafeImage } from '../SafeImage';
+import { Modal } from './AdminUi';
 
 export const FoodBeverageView: React.FC = () => {
   const { foodItems, stockMovements, addFoodItem, updateFoodItem, adjustFoodStock } = useHotel();
@@ -340,15 +341,7 @@ export const FoodBeverageView: React.FC = () => {
       </div>
 
       {/* Add / Edit Food Modal */}
-      {itemModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setItemModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md max-w-lg w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={itemModalOpen} onClose={() => setItemModalOpen(false)} maxWidth="max-w-lg">
             <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
               <h2 className="font-headline text-headline-md">
                 {editingItem ? `Edit ${editingItem.name}` : 'Add Food & Beverage Item'}
@@ -465,20 +458,10 @@ export const FoodBeverageView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
 
       {/* Adjust Stock Modal */}
-      {stockModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setStockModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md max-w-md w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={stockModalOpen} onClose={() => setStockModalOpen(false)} maxWidth="max-w-md">
             <div className="flex items-center justify-between border-b border-light-outline-variant pb-gutter-sm">
               <h2 className="font-headline text-headline-md">Adjust Kitchen Stock</h2>
               <button type="button" onClick={() => setStockModalOpen(false)}>
@@ -542,9 +525,7 @@ export const FoodBeverageView: React.FC = () => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };

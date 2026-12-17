@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { HotelProvider, useHotel } from './context/HotelContext';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
+import { EASE_OUT } from './components/motion';
 import { PublicWebsite } from './components/PublicWebsite';
 import { AdminLayout } from './components/admin/AdminLayout';
 import { DashboardView } from './components/admin/DashboardView';
@@ -28,6 +31,7 @@ import { AdminModule, RoomBooking } from './types/hotel';
 
 function AppShell() {
   const { toastMessage } = useHotel();
+  const { darkMode, toggleTheme } = useTheme();
 
   const [mode, setMode] = useState<'public' | 'admin'>(() => {
     return window.location.hash.startsWith('#/admin') ? 'admin' : 'public';
@@ -42,18 +46,9 @@ function AppShell() {
     return 'dashboard';
   });
 
-  const [darkMode, setDarkMode] = useState(false);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
   const [editingBooking, setEditingBooking] = useState<RoomBooking | null>(null);
   const [defaultRoomId, setDefaultRoomId] = useState<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (mode === 'admin' && darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [mode, darkMode]);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -141,20 +136,34 @@ function AppShell() {
 
   return (
     <>
-      {mode === 'public' ? (
-        <PublicWebsite onOpenAdmin={() => openAdmin('dashboard')} />
-      ) : (
-        <AdminLayout
-          activeModule={activeModule}
-          onSelectModule={(mod) => openAdmin(mod)}
-          onOpenPublicSite={openPublic}
-          onOpenNewBooking={() => openNewBookingModal()}
-          darkMode={darkMode}
-          onToggleDarkMode={() => setDarkMode((d) => !d)}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={mode}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.25, ease: EASE_OUT }}
         >
-          {renderAdminModule()}
-        </AdminLayout>
-      )}
+          {mode === 'public' ? (
+            <PublicWebsite
+              onOpenAdmin={() => openAdmin('dashboard')}
+              darkMode={darkMode}
+              onToggleTheme={toggleTheme}
+            />
+          ) : (
+            <AdminLayout
+              activeModule={activeModule}
+              onSelectModule={(mod) => openAdmin(mod)}
+              onOpenPublicSite={openPublic}
+              onOpenNewBooking={() => openNewBookingModal()}
+              darkMode={darkMode}
+              onToggleDarkMode={toggleTheme}
+            >
+              {renderAdminModule()}
+            </AdminLayout>
+          )}
+        </motion.div>
+      </AnimatePresence>
 
       <BookingModal
         open={bookingModalOpen}
@@ -163,26 +172,37 @@ function AppShell() {
         defaultRoomId={defaultRoomId}
       />
 
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm rounded shadow-lg border border-warm-champagne/40 font-label text-label-md flex items-center gap-gutter-sm no-print"
-        >
-          <span className="material-symbols-outlined text-warm-champagne text-title-md">
-            check_circle
-          </span>
-          <span>{toastMessage}</span>
-        </div>
-      )}
+      <AnimatePresence>
+        {toastMessage && (
+          <motion.div
+            key="toast"
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 24, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: EASE_OUT }}
+            className="fixed bottom-5 right-5 z-50 bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm rounded shadow-lg border border-warm-champagne/40 font-label text-label-md flex items-center gap-gutter-sm no-print pointer-events-none"
+          >
+            <span className="material-symbols-outlined text-warm-champagne text-title-md">
+              check_circle
+            </span>
+            <span>{toastMessage}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }
 
 export default function App() {
   return (
-    <HotelProvider>
-      <AppShell />
-    </HotelProvider>
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <HotelProvider>
+          <AppShell />
+        </HotelProvider>
+      </MotionConfig>
+    </ThemeProvider>
   );
 }

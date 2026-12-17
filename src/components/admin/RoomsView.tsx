@@ -3,6 +3,9 @@ import { useHotel } from '../../context/HotelContext';
 import { DESIGN_IMAGES } from '../../data/seedData';
 import { Room, RoomStatus, RoomType } from '../../types/hotel';
 import { SafeImage } from '../SafeImage';
+import { Modal, Pagination } from './AdminUi';
+
+const ROOMS_PAGE_SIZE = 12;
 
 interface RoomsViewProps {
   onBookRoom: (roomId: string) => void;
@@ -14,6 +17,7 @@ export const RoomsView: React.FC<RoomsViewProps> = ({ onBookRoom }) => {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | RoomType>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | RoomStatus>('all');
+  const [page, setPage] = useState(1);
   const [availFrom, setAvailFrom] = useState('2026-12-16');
   const [availTo, setAvailTo] = useState('2026-12-18');
   const [checkDateRangeActive, setCheckDateRangeActive] = useState(false);
@@ -76,6 +80,13 @@ export const RoomsView: React.FC<RoomsViewProps> = ({ onBookRoom }) => {
     availTo,
     isRoomBookableForRange,
   ]);
+
+  const roomsTotalPages = Math.max(1, Math.ceil(filteredRooms.length / ROOMS_PAGE_SIZE));
+  const roomsPage = Math.min(page, roomsTotalPages);
+  const pagedRooms = filteredRooms.slice(
+    (roomsPage - 1) * ROOMS_PAGE_SIZE,
+    roomsPage * ROOMS_PAGE_SIZE
+  );
 
   const openAddModal = () => {
     setEditingRoom(null);
@@ -396,7 +407,7 @@ export const RoomsView: React.FC<RoomsViewProps> = ({ onBookRoom }) => {
                   </td>
                 </tr>
               ) : (
-                filteredRooms.map((room) => (
+                pagedRooms.map((room) => (
                   <tr
                     key={room.id}
                     className="hover:bg-light-surface-container-low/60 dark:hover:bg-dark-surface-container-low/60"
@@ -483,19 +494,17 @@ export const RoomsView: React.FC<RoomsViewProps> = ({ onBookRoom }) => {
               )}
             </tbody>
           </table>
+          <Pagination
+            page={roomsPage}
+            pageSize={ROOMS_PAGE_SIZE}
+            total={filteredRooms.length}
+            onPageChange={setPage}
+          />
         </div>
       </section>
 
       {/* Add / Edit Room Modal */}
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-deep-navy/50 flex items-center justify-center p-gutter-md"
-          onClick={() => setModalOpen(false)}
-        >
-          <div
-            className="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-md max-w-xl w-full p-gutter-lg shadow-lg flex flex-col gap-gutter-md"
-            onClick={(e) => e.stopPropagation()}
-          >
+      <Modal open={modalOpen} onClose={() => setModalOpen(false)} maxWidth="max-w-xl">
             <div className="flex items-center justify-between border-b border-light-outline-variant dark:border-dark-outline-variant pb-gutter-sm">
               <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
                 {editingRoom ? `Edit Room ${editingRoom.number}` : 'Add New Room'}
@@ -641,9 +650,7 @@ export const RoomsView: React.FC<RoomsViewProps> = ({ onBookRoom }) => {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 };
