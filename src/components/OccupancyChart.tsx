@@ -63,7 +63,7 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
             </span>
             <span className="flex items-center gap-1.5 text-light-on-gold-container whitespace-nowrap">
               <span className="w-2.5 h-2.5 rounded-full bg-light-gold" aria-hidden="true" />
-              Revenue ($k)
+              Revenue (₹k)
             </span>
           </div>
           <div
@@ -250,13 +250,13 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
                     Revenue
                   </text>
                   <text x={boxW - 12} y={51} textAnchor="end" className="fill-light-on-surface text-[11px] font-mono">
-                    ${hovered.revenueK.toFixed(1)}k
+                    ₹{hovered.revenueK.toFixed(1)}k
                   </text>
                   <text x={12} y={66} className="fill-light-on-surface-variant text-[11px] font-body">
                     ADR
                   </text>
                   <text x={boxW - 12} y={66} textAnchor="end" className="fill-light-on-surface text-[11px] font-mono">
-                    ${hovered.adr}
+                    ₹{hovered.adr}
                   </text>
                 </g>
               );

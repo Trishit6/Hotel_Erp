@@ -238,7 +238,7 @@ export interface PropertySettings {
   contactEmail: string;
   contactPhone: string;
   taxRatePercent: number;
-  currency: 'USD';
+  currency: 'INR';
   checkInTime: string;
   checkOutTime: string;
   otpProvider: 'SMS & WhatsApp' | 'SMS Only' | 'WhatsApp Only';

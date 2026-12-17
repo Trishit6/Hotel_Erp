@@ -168,7 +168,7 @@ export function ManualBookingModal({
             >
               {selectableRooms.map((r) => (
                 <option key={r.id} value={r.number}>
-                  {r.number} · {r.category} (${r.nightlyRate}/night)
+                  {r.number} · {r.category} (₹{r.nightlyRate}/night)
                 </option>
               ))}
             </select>

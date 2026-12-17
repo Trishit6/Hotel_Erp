@@ -556,7 +556,7 @@ export function GuestPortal({
                     </button>
                   ) : (
                     <p className="font-mono text-mono-md text-light-success tabular-nums">
-                      $0.00 Settled
+                      ₹0.00 Settled
                     </p>
                   )}
                 </div>

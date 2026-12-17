@@ -1020,7 +1020,7 @@ export function CarServiceModule({ transfers, onBack, onCreate, onUpdate }: CarS
                 />
               </label>
               <label className="flex flex-col gap-1">
-                <span className="font-label text-label-md">Estimated Fare ($)</span>
+                <span className="font-label text-label-md">Estimated Fare (₹)</span>
                 <input
                   type="number"
                   min={0}

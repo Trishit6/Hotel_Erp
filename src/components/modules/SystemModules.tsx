@@ -123,7 +123,7 @@ export function ReportsModule({
     {
       name: 'Occupancy & ADR',
       period: 'Dec 2026',
-      metric: `${occPct}% Occ · $342 ADR · ${rooms.length} tracked units`,
+      metric: `${occPct}% Occ · ₹342 ADR · ${rooms.length} tracked units`,
       format: 'CSV',
       onDownload: handleExportBookings,
     },

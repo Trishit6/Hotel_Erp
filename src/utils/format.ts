@@ -13,11 +13,11 @@ export const ROOM_CATEGORY_IMAGES: Record<string, string> = {
 };
 
 export function formatCurrency(amount: number, showDecimals = true): string {
-  const abs = Math.abs(amount).toLocaleString('en-US', {
+  const abs = Math.abs(amount).toLocaleString('en-IN', {
     minimumFractionDigits: showDecimals ? 2 : 0,
     maximumFractionDigits: showDecimals ? 2 : 0,
   });
-  return amount < 0 ? `-$${abs}` : `$${abs}`;
+  return amount < 0 ? `-₹${abs}` : `₹${abs}`;
 }
 
 export function parseIsoDate(iso: string): Date {

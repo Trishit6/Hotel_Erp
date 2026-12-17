@@ -199,14 +199,14 @@ export const TRANSPORT_VEHICLES = [
     name: 'Executive Sedan',
     capacity: 'Up to 3 passengers · 3 bags',
     rate: 65,
-    rateLabel: '$65 flat / transfer',
+    rateLabel: '₹65 flat / transfer',
   },
   {
     id: 'suv',
     name: 'Luxury SUV',
     capacity: 'Up to 5 passengers · 5 bags',
     rate: 95,
-    rateLabel: '$95 flat / transfer',
+    rateLabel: '₹95 flat / transfer',
   },
   {
     id: 'shuttle',
@@ -352,7 +352,7 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       roomNumber: '402',
       category: 'dining',
       title: 'In-Room Dining · #FNB-4091',
-      summary: 'Grilled Sea Bass, Sparkling Water · $48.00',
+      summary: 'Grilled Sea Bass, Sparkling Water · ₹48.00',
       details: 'Estimated delivery in 15–20 minutes. No utensils requested.',
       amount: 48,
       billedToIncidentals: true,
@@ -401,7 +401,7 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       roomNumber: '712',
       category: 'dining',
       title: 'In-Room Dining · #FNB-4088',
-      summary: 'Single-Origin Pour-Over Carafe, Club Sandwich · $36.00',
+      summary: 'Single-Origin Pour-Over Carafe, Club Sandwich · ₹36.00',
       details: 'Delivered with extra oat milk.',
       amount: 36,
       billedToIncidentals: true,
@@ -456,7 +456,7 @@ export const POLICY_CONTENT = {
     sections: [
       {
         heading: 'Rates & Taxes',
-        body: 'Published nightly rates are quoted in USD and exclude the 12% City Occupancy & VAT tax. Returning guests automatically receive a $50.00 credit on eligible advance stays.',
+        body: 'Published nightly rates are quoted in INR and exclude the 12% City Occupancy & VAT tax. Returning guests automatically receive a ₹50.00 credit on eligible advance stays.',
       },
       {
         heading: 'In-Room Dining & Incidentals',
