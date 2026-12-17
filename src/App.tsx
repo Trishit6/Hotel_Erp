@@ -1,208 +1,251 @@
-import React, { useEffect, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { HotelProvider, useHotel } from './context/HotelContext';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { EASE_OUT } from './components/motion';
-import { PublicWebsite } from './components/PublicWebsite';
-import { AdminLayout } from './components/admin/AdminLayout';
-import { DashboardView } from './components/admin/DashboardView';
-import { RoomsView } from './components/admin/RoomsView';
-import { RoomBookingsView } from './components/admin/RoomBookingsView';
-import { FoodBeverageView } from './components/admin/FoodBeverageView';
-import { FoodOrdersView } from './components/admin/FoodOrdersView';
-import {
-  GalleryManagementView,
-  WebsiteManagementView,
-} from './components/admin/WebsiteAndGalleryViews';
-import { VehicleBookingsView, VehiclesView } from './components/admin/FleetViews';
-import {
-  CustomersView,
-  ExpensesView,
-  PaymentsView,
-  ReportsView,
-} from './components/admin/CrmAndFinanceViews';
-import {
-  HousekeepingView,
-  MaintenanceView,
-  SettingsView,
-} from './components/admin/OpsAndSettingsViews';
-import { BookingModal } from './components/admin/BookingModal';
-import { AdminModule, RoomBooking } from './types/hotel';
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
 
-function AppShell() {
-  const { toastMessage } = useHotel();
-  const { darkMode, toggleTheme } = useTheme();
+import { useEffect, useState } from 'react';
+import { BookingModal } from './components/BookingModal';
+import { GuestPortal } from './components/GuestPortal';
+import { PolicyModal } from './components/PolicyModal';
+import { PublicHomepage } from './components/PublicHomepage';
+import { ReceiptModal } from './components/ReceiptModal';
+import { ServiceRequestModal } from './components/ServiceRequestModal';
+import { StaffERP } from './components/StaffERP';
+import { CreateReservationInput, useHotelStore } from './hooks/useHotelStore';
+import {
+  AppView,
+  PolicyType,
+  PortalTab,
+  Reservation,
+  RoomCategoryId,
+  SearchCriteria,
+  ServiceModalType,
+} from './types';
 
-  const [mode, setMode] = useState<'public' | 'admin'>(() => {
-    return window.location.hash.startsWith('#/admin') ? 'admin' : 'public';
+function readInitialView(): AppView {
+  if (typeof window === 'undefined') return 'home';
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (hash === 'portal') return 'portal';
+  if (hash === 'erp') return 'erp';
+  return 'home';
+}
+
+export default function App() {
+  const store = useHotelStore();
+
+  const [view, setView] = useState<AppView>(readInitialView);
+  const [portalTab, setPortalTab] = useState<PortalTab>('overview');
+  const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('RES-2027-0019');
+  const [portalToast, setPortalToast] = useState<string | null>(null);
+
+  const [bookingModalRoom, setBookingModalRoom] = useState<RoomCategoryId | null>(null);
+  const [bookingModalMode, setBookingModalMode] = useState<'guest' | 'walkin'>('guest');
+  const [serviceModal, setServiceModal] = useState<ServiceModalType>(null);
+  const [receiptReservation, setReceiptReservation] = useState<Reservation | null>(null);
+  const [policyModal, setPolicyModal] = useState<PolicyType>(null);
+
+  const [searchCriteria, setSearchCriteria] = useState<SearchCriteria>({
+    checkIn: '2026-12-18',
+    checkOut: '2026-12-21',
+    guestsLabel: '2 Adults · 0 Children',
+    guestCount: 2,
+    categoryFilter: 'All Categories',
+    searched: false,
   });
 
-  const [activeModule, setActiveModule] = useState<AdminModule>(() => {
-    const hash = window.location.hash;
-    if (hash.startsWith('#/admin/')) {
-      const seg = hash.slice('#/admin/'.length) as AdminModule;
-      return seg || 'dashboard';
+  // Sync document title & browser hash on view change
+  useEffect(() => {
+    if (view === 'portal') {
+      document.title = 'Guest Portal — Grandview Hotel & Suites';
+      if (window.location.hash !== '#/portal') window.history.replaceState(null, '', '#/portal');
+    } else if (view === 'erp') {
+      document.title = 'Staff ERP — Grandview Hotel & Suites';
+      if (window.location.hash !== '#/erp') window.history.replaceState(null, '', '#/erp');
+    } else {
+      document.title = 'Grandview Hotel & Suites — Luxury Hospitality';
+      if (window.location.hash === '#/portal' || window.location.hash === '#/erp') {
+        window.history.replaceState(null, '', '#/');
+      }
     }
-    return 'dashboard';
-  });
-
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [editingBooking, setEditingBooking] = useState<RoomBooking | null>(null);
-  const [defaultRoomId, setDefaultRoomId] = useState<string | undefined>(undefined);
+  }, [view]);
 
   useEffect(() => {
     const onHashChange = () => {
-      const h = window.location.hash;
-      if (h.startsWith('#/admin/')) {
-        setMode('admin');
-        const mod = h.slice('#/admin/'.length) as AdminModule;
-        if (mod) setActiveModule(mod);
-      } else if (h === '#/admin') {
-        setMode('admin');
-      } else if (h === '' || h === '#/' || h === '#public') {
-        setMode('public');
-      }
+      const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+      if (hash === 'portal') setView('portal');
+      else if (hash === 'erp') setView('erp');
+      else if (hash === '' || hash === 'top') setView('home');
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const openAdmin = (mod: AdminModule = 'dashboard') => {
-    setMode('admin');
-    setActiveModule(mod);
-    window.location.hash = `#/admin/${mod}`;
-    window.scrollTo({ top: 0 });
+  const navigateTo = (nextView: AppView) => {
+    setView(nextView);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openPublic = () => {
-    setMode('public');
-    window.location.hash = '#/';
-    window.scrollTo({ top: 0 });
+  const handleOpenPortal = (requestedService?: ServiceModalType) => {
+    if (requestedService) {
+      setPortalTab('services');
+      setServiceModal(requestedService);
+    } else {
+      setPortalTab('overview');
+    }
+    navigateTo('portal');
   };
 
-  const openNewBookingModal = (roomId?: string) => {
-    setEditingBooking(null);
-    setDefaultRoomId(roomId);
-    setBookingModalOpen(true);
+  const handleOpenBooking = (roomCategoryId: RoomCategoryId, mode: 'guest' | 'walkin' = 'guest') => {
+    setBookingModalMode(mode);
+    setBookingModalRoom(roomCategoryId);
   };
 
-  const openEditBookingModal = (booking: RoomBooking) => {
-    setEditingBooking(booking);
-    setDefaultRoomId(undefined);
-    setBookingModalOpen(true);
+  const handleConfirmBooking = (input: CreateReservationInput) => {
+    const created = store.createReservation(input);
+    setBookingModalRoom(null);
+
+    if (bookingModalMode === 'guest') {
+      setSelectedInvoiceId(created.id);
+      setPortalTab('otp-payment');
+      setPortalToast(
+        `Reservation ${created.id} created. Verify your OTP or complete checkout below.`
+      );
+      navigateTo('portal');
+    }
   };
 
-  const renderAdminModule = () => {
-    switch (activeModule) {
-      case 'dashboard':
-        return <DashboardView onNavigate={openAdmin} onOpenPublicSite={openPublic} />;
-      case 'website':
-        return <WebsiteManagementView onPreviewPublic={openPublic} />;
-      case 'gallery':
-        return <GalleryManagementView />;
-      case 'rooms':
-        return <RoomsView onBookRoom={(roomId) => openNewBookingModal(roomId)} />;
-      case 'room-bookings':
-        return (
-          <RoomBookingsView
-            onOpenNewBooking={() => openNewBookingModal()}
-            onEditBooking={openEditBookingModal}
-          />
-        );
-      case 'food':
-        return <FoodBeverageView />;
-      case 'food-orders':
-        return <FoodOrdersView />;
-      case 'vehicles':
-        return <VehiclesView onScheduleTransfer={() => openAdmin('vehicle-bookings')} />;
-      case 'vehicle-bookings':
-        return <VehicleBookingsView />;
-      case 'customers':
-        return <CustomersView />;
-      case 'payments':
-        return <PaymentsView />;
-      case 'expenses':
-        return <ExpensesView />;
-      case 'housekeeping':
-        return <HousekeepingView />;
-      case 'maintenance':
-        return <MaintenanceView />;
-      case 'reports':
-        return <ReportsView />;
-      case 'settings':
-        return <SettingsView />;
+  const handleSubmitDining = (
+    items: { name: string; qty: number; price: number }[],
+    notes: string
+  ) => {
+    const id = store.createDiningOrder(items, notes);
+    setServiceModal(null);
+    if (id) {
+      setPortalToast(
+        `In-room dining order #${id} queued for Room ${store.activeStay?.roomNumber || '402'}.`
+      );
+    }
+  };
+
+  const handleSubmitHousekeeping = (taskLabel: string, preferredTime: string, notes: string) => {
+    store.createHousekeepingRequest(taskLabel, preferredTime, notes);
+    setServiceModal(null);
+    setPortalToast(
+      `Housekeeping request (${taskLabel}) assigned for Room ${
+        store.activeStay?.roomNumber || '402'
+      }.`
+    );
+  };
+
+  const handleSubmitTransport = (
+    vehicleName: string,
+    rate: number,
+    dateLabel: string,
+    timeLabel: string,
+    destination: string,
+    flightNumber: string
+  ) => {
+    const id = store.createTransportRequest(
+      vehicleName,
+      rate,
+      dateLabel,
+      timeLabel,
+      destination,
+      flightNumber
+    );
+    setServiceModal(null);
+    if (id) {
+      setPortalToast(`${vehicleName} dispatch request #${id} sent to the transport desk.`);
     }
   };
 
   return (
     <>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={mode}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.25, ease: EASE_OUT }}
-        >
-          {mode === 'public' ? (
-            <PublicWebsite
-              onOpenAdmin={() => openAdmin('dashboard')}
-              darkMode={darkMode}
-              onToggleTheme={toggleTheme}
-            />
-          ) : (
-            <AdminLayout
-              activeModule={activeModule}
-              onSelectModule={(mod) => openAdmin(mod)}
-              onOpenPublicSite={openPublic}
-              onOpenNewBooking={() => openNewBookingModal()}
-              darkMode={darkMode}
-              onToggleDarkMode={toggleTheme}
-            >
-              {renderAdminModule()}
-            </AdminLayout>
-          )}
-        </motion.div>
-      </AnimatePresence>
+      {view === 'home' && (
+        <PublicHomepage
+          searchCriteria={searchCriteria}
+          onUpdateSearch={setSearchCriteria}
+          availabilityByCategory={store.availabilityByCategory}
+          onOpenBooking={(roomId) => handleOpenBooking(roomId, 'guest')}
+          onOpenPortal={handleOpenPortal}
+          onOpenErp={() => navigateTo('erp')}
+          onOpenPolicy={setPolicyModal}
+        />
+      )}
+
+      {view === 'portal' && (
+        <GuestPortal
+          guest={store.state.guest}
+          activeStay={store.activeStay}
+          reservations={store.primaryReservations}
+          serviceRequests={store.primaryServiceRequests}
+          pendingIncidentalsTotal={store.pendingIncidentalsTotal}
+          activeTab={portalTab}
+          selectedInvoiceId={selectedInvoiceId}
+          toastMessage={portalToast}
+          onDismissToast={() => setPortalToast(null)}
+          onChangeTab={setPortalTab}
+          onSelectInvoiceId={setSelectedInvoiceId}
+          onOpenHome={() => navigateTo('home')}
+          onOpenErp={() => navigateTo('erp')}
+          onOpenServiceModal={setServiceModal}
+          onOpenReceipt={setReceiptReservation}
+          onVerifyOtp={store.verifyGuestOtp}
+          onPayReservation={store.payReservation}
+          onPayIncidentals={store.payIncidentals}
+          onCancelReservation={(id) => {
+            store.updateReservationStatus(id, 'Cancelled');
+            setPortalToast(`Reservation ${id} has been cancelled.`);
+          }}
+          onCancelService={(id) => {
+            store.updateServiceStatus(id, 'Cancelled');
+            setPortalToast(`Service request #${id} has been cancelled.`);
+          }}
+        />
+      )}
+
+      {view === 'erp' && (
+        <StaffERP
+          reservations={store.state.reservations}
+          serviceRequests={store.state.serviceRequests}
+          availabilityByCategory={store.availabilityByCategory}
+          occupiedRoomsCount={store.occupiedRoomsCount}
+          onOpenHome={() => navigateTo('home')}
+          onOpenPortal={() => handleOpenPortal()}
+          onOpenWalkInBooking={() => handleOpenBooking('deluxe-king', 'walkin')}
+          onOpenReceipt={setReceiptReservation}
+          onUpdateReservationStatus={store.updateReservationStatus}
+          onMarkPaid={store.payReservation}
+          onUpdateServiceStatus={store.updateServiceStatus}
+          onResetDemoData={store.resetDemoData}
+        />
+      )}
 
       <BookingModal
-        open={bookingModalOpen}
-        onClose={() => setBookingModalOpen(false)}
-        editingBooking={editingBooking}
-        defaultRoomId={defaultRoomId}
+        roomCategoryId={bookingModalRoom}
+        searchCriteria={searchCriteria}
+        guest={store.state.guest}
+        availabilityByCategory={store.availabilityByCategory}
+        mode={bookingModalMode}
+        onClose={() => setBookingModalRoom(null)}
+        onConfirm={handleConfirmBooking}
       />
 
-      <AnimatePresence>
-        {toastMessage && (
-          <motion.div
-            key="toast"
-            role="status"
-            aria-live="polite"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: EASE_OUT }}
-            className="fixed bottom-5 right-5 z-50 bg-light-primary text-light-on-primary px-gutter-lg py-gutter-sm rounded shadow-lg border border-warm-champagne/40 font-label text-label-md flex items-center gap-gutter-sm no-print pointer-events-none"
-          >
-            <span className="material-symbols-outlined text-warm-champagne text-title-md">
-              check_circle
-            </span>
-            <span>{toastMessage}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
-  );
-}
+      <ServiceRequestModal
+        modalType={serviceModal}
+        roomNumber={store.activeStay?.roomNumber || '402'}
+        onClose={() => setServiceModal(null)}
+        onSubmitDining={handleSubmitDining}
+        onSubmitHousekeeping={handleSubmitHousekeeping}
+        onSubmitTransport={handleSubmitTransport}
+      />
 
-export default function App() {
-  return (
-    <ThemeProvider>
-      <MotionConfig reducedMotion="user">
-        <HotelProvider>
-          <AppShell />
-        </HotelProvider>
-      </MotionConfig>
-    </ThemeProvider>
+      <ReceiptModal
+        reservation={receiptReservation}
+        onClose={() => setReceiptReservation(null)}
+      />
+
+      <PolicyModal policyType={policyModal} onClose={() => setPolicyModal(null)} />
+    </>
   );
 }

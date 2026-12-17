@@ -1,80 +1,77 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Brand & Semantic Colors */
-  --color-deep-navy: #18181B;
-  --color-muted-teal: #334155;
-  --color-warm-champagne: #C1A878;
-  --color-soft-off-white: #F8FAFC;
-  --color-pure-white: #FFFFFF;
-  --color-charcoal: #0F172A;
-  --color-slate-gray: #64748B;
-  --color-emerald: #16A34A;
-  --color-amber: #D97706;
-  --color-soft-red: #DC2626;
-
-  --color-accent: #C1A878;
-  --color-on-accent: #18181B;
-  --color-accent-container: #F5F0E6;
-  --color-on-accent-container: #3E2E08;
-
-  --color-success: #006E2D;
-  --color-on-success: #FFFFFF;
-  --color-success-container: #ECFDF3;
-  --color-on-success-container: #003914;
-
-  --color-warning: #904D00;
-  --color-on-warning: #FFFFFF;
-  --color-warning-container: #FEF6E7;
-  --color-on-warning-container: #4D2600;
-
-  --color-error: #BF0715;
-  --color-on-error: #FFFFFF;
-  --color-error-container: #FEF2F2;
-  --color-on-error-container: #690005;
-
-  /* Light Surface Tokens */
-  --color-light-primary: #18181B;
+  /* Brand & Accent */
+  --color-light-primary: #287C72;
   --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #F1F5F9;
-  --color-light-on-primary-container: #0F172A;
-  --color-light-secondary: #334155;
+  --color-light-primary-container: #1E625A;
+  --color-light-on-primary-container: #FFFFFF;
+  --color-light-primary-tint: #E8F3F1;
+
+  --color-light-secondary: #4A6150;
   --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #F1F5F9;
-  --color-light-on-secondary-container: #1E293B;
-  --color-light-background: #F8FAFC;
-  --color-light-on-background: #0F172A;
-  --color-light-surface: #FFFFFF;
-  --color-light-on-surface: #0F172A;
-  --color-light-surface-container-low: #F8FAFC;
-  --color-light-surface-container: #F1F5F9;
-  --color-light-surface-container-high: #E2E8F0;
-  --color-light-on-surface-variant: #475569;
-  --color-light-outline: #64748B;
-  --color-light-outline-variant: #E2E8F0;
+  --color-light-secondary-container: #EBF1EB;
+  --color-light-on-secondary-container: #2C3E30;
+  --color-light-sage: #A5B9A5;
 
-  /* Dark Surface Tokens */
-  --color-dark-primary: #E4E4E7;
-  --color-dark-on-primary: #18181B;
-  --color-dark-primary-container: #27272A;
-  --color-dark-on-primary-container: #F4F4F5;
-  --color-dark-secondary: #94A3B8;
-  --color-dark-on-secondary: #0F172A;
-  --color-dark-secondary-container: #1E293B;
-  --color-dark-on-secondary-container: #E2E8F0;
-  --color-dark-background: #09090B;
-  --color-dark-on-background: #F4F4F5;
-  --color-dark-surface: #111113;
-  --color-dark-on-surface: #F4F4F5;
-  --color-dark-surface-container-low: #09090B;
-  --color-dark-surface-container: #18181B;
-  --color-dark-surface-container-high: #27272A;
-  --color-dark-on-surface-variant: #A1A1AA;
-  --color-dark-outline: #71717A;
-  --color-dark-outline-variant: #27272A;
+  --color-light-gold: #C5A46D;
+  --color-light-gold-container: #F7F1E5;
+  --color-light-on-gold-container: #5A441F;
 
-  /* Spacing Tokens */
+  --color-light-tertiary: #2B6CB0;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #EBF4FF;
+  --color-light-on-tertiary-container: #1A406B;
+
+  /* Surfaces & Ink */
+  --color-light-background: #F8F7F2;
+  --color-light-on-background: #263238;
+  --color-light-surface: #F8F7F2;
+  --color-light-surface-dim: #E8E4DA;
+  --color-light-surface-bright: #FFFFFF;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F1EEE6;
+  --color-light-surface-container: #EBE7DD;
+  --color-light-surface-container-high: #E3DFD3;
+  --color-light-surface-container-highest: #DBD6C8;
+  --color-light-on-surface: #263238;
+  --color-light-surface-variant: #F1EEE6;
+  --color-light-on-surface-variant: #525D63;
+  --color-light-outline: #68747A;
+  --color-light-outline-variant: #E2DDD2;
+  --color-light-inverse-surface: #263238;
+  --color-light-inverse-on-surface: #F8F7F2;
+  --color-light-inverse-primary: #A5D6CF;
+
+  /* Semantic */
+  --color-light-success: #2E7D5B;
+  --color-light-on-success: #FFFFFF;
+  --color-light-success-container: #E6F4ED;
+  --color-light-on-success-container: #154731;
+
+  --color-light-warning: #B45309;
+  --color-light-on-warning: #FFFFFF;
+  --color-light-warning-container: #FEF3C7;
+  --color-light-on-warning-container: #5C2804;
+
+  --color-light-info: #2B6CB0;
+  --color-light-on-info: #FFFFFF;
+  --color-light-info-container: #EBF4FF;
+  --color-light-on-info-container: #1A406B;
+
+  --color-light-error: #B83A3A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FDECEC;
+  --color-light-on-error-container: #6E1919;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Spacing */
   --spacing-gutter-xs: 4px;
   --spacing-gutter-sm: 8px;
   --spacing-gutter-md: 16px;
@@ -83,44 +80,64 @@
   --spacing-section: 48px;
   --spacing-page-margin: 24px;
 
-  /* Radius Tokens */
-  --radius-sm: 4px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Typography Families */
+  --font-display: "Cormorant", Georgia, serif;
+  --font-headline: "Cormorant", Georgia, serif;
+  --font-title: "Lato", system-ui, -apple-system, sans-serif;
+  --font-body: "Lato", system-ui, -apple-system, sans-serif;
+  --font-label: "Lato", system-ui, -apple-system, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Typography */
-  --font-display: "Crimson Pro", Georgia, serif;
-  --font-headline: "Crimson Pro", Georgia, serif;
-  --font-title: "Lato", system-ui, sans-serif;
-  --font-body: "Lato", system-ui, sans-serif;
-  --font-label: "Lato", system-ui, sans-serif;
-  --font-mono: "Spline Sans Mono", monospace;
-
-  --text-display-lg: 48px;
-  --text-display-lg--line-height: 54px;
+  /* Type Scale */
+  --text-display-lg: 56px;
+  --text-display-lg--line-height: 64px;
   --text-display-lg--letter-spacing: -0.5px;
   --text-display-lg--font-weight: 600;
 
-  --text-headline-lg: 34px;
-  --text-headline-lg--line-height: 42px;
-  --text-headline-lg--letter-spacing: -0.25px;
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 38px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 600;
+
+  --text-display-sm: 40px;
+  --text-display-sm--line-height: 48px;
+  --text-display-sm--letter-spacing: -0.25px;
+  --text-display-sm--font-weight: 600;
+
+  --text-display-sm-mobile: 28px;
+  --text-display-sm-mobile--line-height: 34px;
+  --text-display-sm-mobile--letter-spacing: -0.2px;
+  --text-display-sm-mobile--font-weight: 600;
+
+  --text-headline-lg: 32px;
+  --text-headline-lg--line-height: 38px;
+  --text-headline-lg--letter-spacing: -0.2px;
   --text-headline-lg--font-weight: 600;
 
-  --text-headline-md: 22px;
-  --text-headline-md--line-height: 28px;
-  --text-headline-md--letter-spacing: -0.15px;
-  --text-headline-md--font-weight: 700;
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 30px;
+  --text-headline-md--letter-spacing: 0px;
+  --text-headline-md--font-weight: 600;
 
-  --text-headline-sm: 18px;
-  --text-headline-sm--line-height: 24px;
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 26px;
   --text-headline-sm--letter-spacing: 0px;
-  --text-headline-sm--font-weight: 700;
+  --text-headline-sm--font-weight: 600;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-lg--font-weight: 700;
 
   --text-title-md: 16px;
   --text-title-md--line-height: 22px;
-  --text-title-md--letter-spacing: 0px;
-  --text-title-md--font-weight: 600;
+  --text-title-md--letter-spacing: 0.1px;
+  --text-title-md--font-weight: 700;
+
+  --text-title-sm: 14px;
+  --text-title-sm--line-height: 20px;
+  --text-title-sm--letter-spacing: 0.1px;
+  --text-title-sm--font-weight: 700;
 
   --text-body-lg: 16px;
   --text-body-lg--line-height: 24px;
@@ -140,177 +157,80 @@
   --text-label-lg: 14px;
   --text-label-lg--line-height: 20px;
   --text-label-lg--letter-spacing: 0.1px;
-  --text-label-lg--font-weight: 600;
+  --text-label-lg--font-weight: 700;
 
   --text-label-md: 12px;
   --text-label-md--line-height: 16px;
   --text-label-md--letter-spacing: 0.25px;
-  --text-label-md--font-weight: 600;
+  --text-label-md--font-weight: 700;
 
-  --text-label-sm: 11px;
-  --text-label-sm--line-height: 14px;
-  --text-label-sm--letter-spacing: 0.4px;
-  --text-label-sm--font-weight: 600;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 700;
 
   --text-mono-md: 13px;
   --text-mono-md--line-height: 18px;
   --text-mono-md--letter-spacing: 0px;
   --text-mono-md--font-weight: 500;
-}
 
-/* ---------------------------------------------------------------------------
-   Theme switching
-   The `light-*` tokens are the app's neutral surface / text / border layer.
-   Under `.dark` they resolve to the matching `dark-*` palette, so every
-   existing `bg-light-surface` / `text-light-on-surface` utility follows the
-   active theme without needing a per-element `dark:` twin. Explicit `dark:*`
-   utilities stay available for one-off overrides and resolve to the same
-   values, so both styles coexist.
---------------------------------------------------------------------------- */
-.dark {
-  color-scheme: dark;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 500;
 
-  --color-light-primary: var(--color-dark-primary);
-  --color-light-on-primary: var(--color-dark-on-primary);
-  --color-light-primary-container: var(--color-dark-primary-container);
-  --color-light-on-primary-container: var(--color-dark-on-primary-container);
-  --color-light-secondary: var(--color-dark-secondary);
-  --color-light-on-secondary: var(--color-dark-on-secondary);
-  --color-light-secondary-container: var(--color-dark-secondary-container);
-  --color-light-on-secondary-container: var(--color-dark-on-secondary-container);
-  --color-light-background: var(--color-dark-background);
-  --color-light-on-background: var(--color-dark-on-background);
-  --color-light-surface: var(--color-dark-surface);
-  --color-light-on-surface: var(--color-dark-on-surface);
-  --color-light-surface-container-low: var(--color-dark-surface-container-low);
-  --color-light-surface-container: var(--color-dark-surface-container);
-  --color-light-surface-container-high: var(--color-dark-surface-container-high);
-  --color-light-on-surface-variant: var(--color-dark-on-surface-variant);
-  --color-light-outline: var(--color-dark-outline);
-  --color-light-outline-variant: var(--color-dark-outline-variant);
-
-  /* Status surfaces: the light containers are near-white and would glow
-     against a dark canvas, so they get dark-tinted equivalents. */
-  --color-success: #4ade80;
-  --color-on-success: #052e16;
-  --color-success-container: #0b2a1b;
-  --color-on-success-container: #8ce8ac;
-  --color-warning: #fbbf24;
-  --color-on-warning: #2b1d0a;
-  --color-warning-container: #2b1d0a;
-  --color-on-warning-container: #f6ce86;
-  --color-error: #f87171;
-  --color-on-error: #2e1214;
-  --color-error-container: #2e1214;
-  --color-on-error-container: #f5a9a9;
-  --color-accent-container: #2a2317;
-  --color-on-accent-container: #e9d8b4;
+  /* Transitions */
+  --transition-duration-state-change: 150ms;
+  --transition-duration-surface-enter: 200ms;
+  --transition-duration-surface-exit: 150ms;
+  --ease-state-change: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-  }
-
-  /* Native form controls inherit the theme (many inputs only set borders). */
-  input:not([type='checkbox']):not([type='radio']):not([type='range']),
-  select,
-  textarea {
-    background-color: var(--color-light-surface-container-low);
-    color: var(--color-light-on-surface);
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: var(--color-light-on-surface-variant);
-  }
-
-  select option {
     background-color: var(--color-light-surface);
     color: var(--color-light-on-surface);
   }
 
-  input[type='checkbox'],
-  input[type='radio'],
-  input[type='range'] {
-    accent-color: var(--color-warm-champagne);
+  button:not(:disabled),
+  a[href],
+  select:not(:disabled) {
+    cursor: pointer;
   }
 
-  .dark ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+  :focus-visible {
+    outline: 2px solid var(--color-light-primary);
+    outline-offset: 2px;
   }
+}
 
-  .dark ::-webkit-scrollbar-track {
-    background: var(--color-dark-background);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-
-  .dark ::-webkit-scrollbar-thumb {
-    background: var(--color-dark-surface-container-high);
-    border-radius: 8px;
-  }
-
-  .material-symbols-outlined {
-    display: inline-block;
-    width: 1em;
-    height: 1em;
-    line-height: 1 !important;
-    box-sizing: content-box;
-    overflow: hidden;
-    white-space: nowrap;
-    direction: ltr;
-    vertical-align: middle;
-    user-select: none;
-  }
-
-  [hidden] {
-    display: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 @media print {
+  body {
+    background: #ffffff !important;
+  }
   .no-print {
     display: none !important;
   }
-
-  /* Printed vouchers/reports always use the light palette: dark-mode text on
-     white paper would be unreadable. Resetting the dark-* tokens also resets
-     the remapped light-* tokens above. */
-  .dark {
-    color-scheme: light;
-
-    --color-dark-primary: #18181b;
-    --color-dark-on-primary: #ffffff;
-    --color-dark-primary-container: #f1f5f9;
-    --color-dark-on-primary-container: #0f172a;
-    --color-dark-secondary: #334155;
-    --color-dark-on-secondary: #ffffff;
-    --color-dark-secondary-container: #f1f5f9;
-    --color-dark-on-secondary-container: #1e293b;
-    --color-dark-background: #f8fafc;
-    --color-dark-on-background: #0f172a;
-    --color-dark-surface: #ffffff;
-    --color-dark-on-surface: #0f172a;
-    --color-dark-surface-container-low: #f8fafc;
-    --color-dark-surface-container: #f1f5f9;
-    --color-dark-surface-container-high: #e2e8f0;
-    --color-dark-on-surface-variant: #475569;
-    --color-dark-outline: #64748b;
-    --color-dark-outline-variant: #e2e8f0;
-
-    --color-success: #006e2d;
-    --color-on-success: #ffffff;
-    --color-success-container: #ecfdf3;
-    --color-on-success-container: #003914;
-    --color-warning: #904d00;
-    --color-on-warning: #ffffff;
-    --color-warning-container: #fef6e7;
-    --color-on-warning-container: #4d2600;
-    --color-error: #bf0715;
-    --color-on-error: #ffffff;
-    --color-error-container: #fef2f2;
-    --color-on-error-container: #690005;
-    --color-accent-container: #f5f0e6;
-    --color-on-accent-container: #3e2e08;
+  .print-only-surface {
+    box-shadow: none !important;
+    border: none !important;
+    position: static !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 }

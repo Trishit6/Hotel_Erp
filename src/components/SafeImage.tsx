@@ -1,20 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { Building2 } from 'lucide-react';
 
 interface SafeImageProps {
   src: string;
   alt: string;
   className?: string;
-  fallbackIcon?: string;
-  fallbackLabel?: string;
+  fallbackTitle?: string;
 }
 
-export const SafeImage: React.FC<SafeImageProps> = ({
-  src,
-  alt,
-  className = '',
-  fallbackIcon = 'apartment',
-  fallbackLabel,
-}) => {
+export function SafeImage({ src, alt, className = '', fallbackTitle }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -22,16 +16,12 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       <div
         role="img"
         aria-label={alt}
-        className={`bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col items-center justify-center gap-1 p-3 text-center ${className}`}
+        className={`flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-light-surface-container-low via-light-gold-container to-light-primary-tint text-light-on-surface-variant p-4 ${className}`}
       >
-        <span className="material-symbols-outlined text-headline-md text-warm-champagne">
-          {fallbackIcon}
+        <Building2 className="w-6 h-6 text-light-primary" strokeWidth={1.6} aria-hidden="true" />
+        <span className="font-headline text-headline-sm text-light-on-surface text-center">
+          {fallbackTitle ?? alt}
         </span>
-        {fallbackLabel && (
-          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate max-w-full">
-            {fallbackLabel}
-          </span>
-        )}
       </div>
     );
   }
@@ -45,4 +35,4 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       className={className}
     />
   );
-};
+}

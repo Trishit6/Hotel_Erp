@@ -1,0 +1,413 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guest Portal — Grandview Hotel &amp; Suites</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3bba674341779845===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#287C72',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E625A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#E8F3F1',
+        'light-secondary': '#4A6150',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBF1EB',
+        'light-on-secondary-container': '#2C3E30',
+        'light-sage': '#A5B9A5',
+        'light-gold': '#C5A46D',
+        'light-gold-container': '#F7F1E5',
+        'light-on-gold-container': '#5A441F',
+        'light-tertiary': '#2B6CB0',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EBF4FF',
+        'light-on-tertiary-container': '#1A406B',
+        'light-error': '#B83A3A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDECEC',
+        'light-on-error-container': '#6E1919',
+        'light-background': '#F8F7F2',
+        'light-on-background': '#263238',
+        'light-surface': '#F8F7F2',
+        'light-surface-dim': '#E8E4DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1EEE6',
+        'light-surface-container': '#EBE7DD',
+        'light-surface-container-high': '#E3DFD3',
+        'light-surface-container-highest': '#DBD6C8',
+        'light-on-surface': '#263238',
+        'light-surface-variant': '#F1EEE6',
+        'light-on-surface-variant': '#525D63',
+        'light-outline': '#68747A',
+        'light-outline-variant': '#E2DDD2',
+        'light-inverse-surface': '#263238',
+        'light-inverse-on-surface': '#F8F7F2',
+        'light-inverse-primary': '#A5D6CF',
+        'light-success': '#2E7D5B',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F4ED',
+        'light-on-success-container': '#154731',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#5C2804',
+        'light-info': '#2B6CB0',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#EBF4FF',
+        'light-on-info-container': '#1A406B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant"', 'sans-serif'],
+        'headline': ['"Cormorant"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-sm': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-sm-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Clean White Portal Header -->
+    <header class="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-lg">
+          <a href="../public-homepage/PublicHotelHomepage.html" class="flex items-center gap-2 font-headline text-headline-sm text-light-on-surface">
+            <span class="w-2 h-2 rounded-full bg-light-gold" aria-hidden="true"></span>
+            <span>Grandview Guest Portal</span>
+          </a>
+          <nav aria-label="Customer portal navigation" class="hidden md:flex items-center gap-gutter-xs">
+            <button type="button" onclick="switchPortalTab(&#39;overview&#39;)" data-portal-tab="overview" class="px-3.5 py-1.5 rounded bg-light-primary-tint text-light-primary-container font-label text-label-md">Overview</button>
+            <button type="button" onclick="switchPortalTab(&#39;otp-payment&#39;)" data-portal-tab="otp-payment" class="px-3.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">OTP &amp; Checkout</button>
+            <button type="button" onclick="switchPortalTab(&#39;services&#39;)" data-portal-tab="services" class="px-3.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md">Hotel Services</button>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../public-homepage/PublicHotelHomepage.html" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface-variant hover:text-light-primary font-label text-label-sm">Hotel Website</a>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-light-success text-title-md" aria-hidden="true">verified</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Elena Rostova</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl mx-auto w-full px-gutter-md lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Personalized Editorial Greeting -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+        <div>
+          <span class="font-label text-label-sm uppercase tracking-widest text-light-on-gold-container">Active Guest Stay</span>
+          <h1 data-design-text-token="display-sm" class="font-display text-display-sm-mobile md:text-display-sm text-light-on-surface">Welcome back, Elena</h1>
+        </div>
+        <div class="flex flex-wrap gap-gutter-sm">
+          <button type="button" onclick="switchPortalTab(&#39;services&#39;)" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">room_service</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Request Service</span>
+          </button>
+          <button type="button" onclick="switchPortalTab(&#39;otp-payment&#39;)" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Invoice &amp; Checkout</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Prominent Active Stay Hero Card (with Room Photography) -->
+      <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden shadow-sm grid grid-cols-1 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTwMEKHAOhnRumuijqRuBP2OeXAiGEd4uNyauv26z-oH7bRcQorKSZQaFgaOu3GtnOuEJHAa3-TZttrUT_U63wh5SPoho5H4sqqAA7yi1El5uFZvChIHkJMMHj8COsKC7EkUni6Pff8Ea53qQMHjJ7fY6lf56MTQlUSik0Tqe1AC5vfLRnnGQ8C6YwJk1j8oHdmDweNLuc2qe13s80or6238EPSAjJXAjI52Qrpz7A1iVbOoCGOjo1EKg" alt="Deluxe King Suite Room 402" class="w-full h-56 lg:h-full object-cover" data-stitch-original-src="f6649d30d61ba2f3===../../images/room_deluxe_king.jpg">
+        </div>
+        <div class="lg:col-span-8 p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-2">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-mono text-mono-md text-light-primary">RES-2026-0842</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-info-container text-light-on-info-container font-label text-label-sm">Checked In</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">WhatsApp OTP Verified</span>
+            </div>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Room 402 · Deluxe King Suite</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">48 sqm · Skyline View · Wi-Fi Network: Grandview-Guest (Code: GRAND-402)</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Check-in</p>
+              <p class="font-title text-title-md text-light-on-surface">Dec 17, 2026</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Check-out</p>
+              <p class="font-title text-title-md text-light-on-surface">Dec 20, 2026</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Room Total</p>
+              <p class="font-mono text-mono-md text-light-on-surface tabular-nums">$855.00 Paid</p>
+            </div>
+            <div>
+              <p class="font-label text-label-sm text-light-on-surface-variant">Incidentals</p>
+              <p class="font-mono text-mono-md text-light-primary tabular-nums">$48.00 Pending</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 1: Overview (Asymmetric 8/4 Split) -->
+      <div id="portal-panel-overview" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl">
+        <!-- Left 8 Cols: Upcoming & Past Reservations -->
+        <section class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Upcoming &amp; Past Reservations</h2>
+          <div class="flex flex-col gap-gutter-md">
+            <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGbOrebkkyRT3ETrfapJbR1mCi_kdHPbar9C0NlqCF47XMmAMAGN4c9jbHs09rdwsFBxPIPzJuyl1Ou-DmDB3Q-PqX4PsAYQ1nE7IdNpFkv_KhkHGwBZDEYXUvqe1K74Bgy1PCflQ9F-tQ0Kl-r7PGF2HlB5vUsSepK5VBer6-PQSpIU6BY2xewc3QZUY8vHhjN2uDjoX1Wp7hmJYgnbNVfzT7DK3UAl63M2QmZInnPUXb408wdInFLbAC0Efa" alt="Executive Suite" class="w-20 h-16 rounded-lg object-cover shrink-0" data-stitch-original-src="efc620cd09505eda===../../images/room_executive_suite.jpg">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-mono-sm text-light-primary">RES-2027-0019</span>
+                    <span class="px-2 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Confirmed</span>
+                  </div>
+                  <p class="font-title text-title-md text-light-on-surface">Executive Corner Suite</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Jan 14 – Jan 16, 2027 · 2 Nights · 2 Adults</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:flex-col sm:items-end gap-1">
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">$880.00</span>
+                <button type="button" onclick="switchPortalTab(&#39;otp-payment&#39;)" class="font-label text-label-sm text-light-primary hover:underline">Pay &amp; View Invoice</button>
+              </div>
+            </article>
+
+            <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTwMEKHAOhnRumuijqRuBP2OeXAiGEd4uNyauv26z-oH7bRcQorKSZQaFgaOu3GtnOuEJHAa3-TZttrUT_U63wh5SPoho5H4sqqAA7yi1El5uFZvChIHkJMMHj8COsKC7EkUni6Pff8Ea53qQMHjJ7fY6lf56MTQlUSik0Tqe1AC5vfLRnnGQ8C6YwJk1j8oHdmDweNLuc2qe13s80or6238EPSAjJXAjI52Qrpz7A1iVbOoCGOjo1EKg" alt="Deluxe King Room 308" class="w-20 h-16 rounded-lg object-cover shrink-0" data-stitch-original-src="f6649d30d61ba2f3===../../images/room_deluxe_king.jpg">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">RES-2026-0511</span>
+                    <span class="px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">Completed</span>
+                  </div>
+                  <p class="font-title text-title-md text-light-on-surface">Room 308 · Deluxe King Suite</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Oct 04 – Oct 06, 2026 · 2 Nights</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between sm:flex-col sm:items-end gap-1">
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums">$570.00</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant">Receipt #INV-0511</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Right 4 Cols: Service Activity & Notifications on Soft Beige -->
+        <aside class="lg:col-span-4 rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Service Activity &amp; Alerts</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-title text-title-sm text-light-on-surface">In-Room Dining · #FNB-4091</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm">Preparing</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Grilled Sea Bass, Sparkling Water · $48.00</p>
+            </div>
+            <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-title text-title-sm text-light-on-surface">Airport Sedan · #TRP-118</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-info-container text-light-on-info-container font-label text-label-sm">Assigned</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Dec 20, 10:30 AM · Driver: S. Alvarez</p>
+            </div>
+            <div class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-title text-title-sm text-light-on-surface">Housekeeping · Room 402</span>
+                <span class="px-2 py-0.5 rounded-full bg-light-success-container text-light-on-success-container font-label text-label-sm">Completed</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant">Extra towels delivered at 09:15 AM</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Tab 2: OTP Verification & Online Checkout -->
+      <div id="portal-panel-otp-payment" hidden class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl">
+        <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">SMS &amp; WhatsApp OTP Verification</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Simulated verification flow for booking security and phone confirmation.</p>
+          <div class="flex gap-gutter-sm">
+            <button type="button" onclick="setOtpChannel(&#39;SMS&#39;)" class="flex-1 py-2 rounded border border-light-primary bg-light-primary text-light-on-primary font-label text-label-md">SMS OTP</button>
+            <button type="button" onclick="setOtpChannel(&#39;WhatsApp&#39;)" class="flex-1 py-2 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md">WhatsApp OTP</button>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface">Phone Number</span>
+            <input type="tel" value="+1 (415) 555-0148" class="rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface">
+          </label>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface">6-Digit Verification Code</span>
+            <input id="otp-code-input" type="text" maxlength="6" value="482910" class="rounded border border-light-outline-variant bg-light-surface px-3 py-2 font-mono text-mono-md tracking-widest text-light-on-surface">
+          </label>
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-sm text-light-on-surface-variant">Resend available in 00:28</span>
+            <button type="button" onclick="verifyOtpDemo()" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Verify OTP</button>
+          </div>
+          <div id="otp-status-box" class="rounded border border-light-outline-variant bg-light-success-container px-gutter-md py-2 text-light-on-success-container font-body text-body-sm">
+            Verified via SMS OTP (Prototype simulation).
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Reservation Invoice &amp; Checkout</h2>
+          <div class="flex flex-col gap-2 border-b border-light-outline-variant pb-gutter-md font-body text-body-md">
+            <div class="flex justify-between"><span>Executive Corner Suite (Jan 14–16)</span><span class="font-mono tabular-nums">$880.00</span></div>
+            <div class="flex justify-between text-light-on-surface-variant"><span>City Occupancy &amp; VAT (12%)</span><span class="font-mono tabular-nums">$105.60</span></div>
+            <div class="flex justify-between text-light-success"><span>Returning Guest Discount</span><span class="font-mono tabular-nums">-$50.00</span></div>
+            <div class="flex justify-between font-title text-title-md pt-2"><span>Final Payable Amount</span><span class="font-mono tabular-nums">$935.60</span></div>
+          </div>
+          <label class="flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface">Payment Method</span>
+            <select class="rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface">
+              <option>Corporate / Personal Card (•••• 4821)</option>
+              <option>Instant Bank Transfer</option>
+              <option>Pay at Front Desk (Advance Hold)</option>
+            </select>
+          </label>
+          <button type="button" onclick="document.getElementById(&#39;pay-success-msg&#39;).removeAttribute(&#39;hidden&#39;)" class="w-full py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg">Pay $935.60 (Prototype)</button>
+          <div id="pay-success-msg" hidden class="rounded bg-light-success-container text-light-on-success-container px-gutter-md py-2 font-body text-body-sm">
+            Payment recorded in prototype state. Receipt #INV-2027-0019 ready.
+          </div>
+        </section>
+      </div>
+
+      <!-- Tab 3: Customer Services -->
+      <div id="portal-panel-services" hidden class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div>
+            <span class="material-symbols-outlined text-light-primary mb-gutter-sm" aria-hidden="true">restaurant_menu</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface mb-1">Order Food &amp; Beverage</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Browse breakfast, lunch, dinner, and beverages delivered to Room 402.</p>
+          </div>
+          <button type="button" onclick="triggerServiceToast(&#39;In-room dining order queued for Room 402.&#39;)" class="w-full py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Place F&amp;B Order</button>
+        </article>
+        <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div>
+            <span class="material-symbols-outlined text-light-primary mb-gutter-sm" aria-hidden="true">cleaning_services</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface mb-1">Request Room Service</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Schedule housekeeping refresh, extra pillows, laundry pickup, or maintenance.</p>
+          </div>
+          <button type="button" onclick="triggerServiceToast(&#39;Housekeeping request assigned for Room 402.&#39;)" class="w-full py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Request Housekeeping</button>
+        </article>
+        <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <div>
+            <span class="material-symbols-outlined text-light-primary mb-gutter-sm" aria-hidden="true">directions_car</span>
+            <h3 class="font-headline text-headline-sm text-light-on-surface mb-1">Request Transportation</h3>
+            <p class="font-body text-body-md text-light-on-surface-variant">Book a private sedan or airport shuttle with live driver assignment.</p>
+          </div>
+          <button type="button" onclick="triggerServiceToast(&#39;Car dispatch request sent to transport desk.&#39;)" class="w-full py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md">Book Car Transfer</button>
+        </article>
+      </div>
+      <div id="service-toast" hidden class="rounded-lg border border-light-outline-variant bg-light-info-container px-gutter-md py-3 text-light-on-info-container font-body text-body-md"></div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      window.switchPortalTab = function (tab) {
+        ['overview', 'otp-payment', 'services'].forEach(function (id) {
+          var panel = document.getElementById('portal-panel-' + id);
+          if (panel) {
+            if (id === tab) panel.removeAttribute('hidden');
+            else panel.setAttribute('hidden', '');
+          }
+        });
+        document.querySelectorAll('[data-portal-tab]').forEach(function (el) {
+          var active = el.getAttribute('data-portal-tab') === tab;
+          el.className = active
+            ? 'px-3.5 py-1.5 rounded bg-light-primary-tint text-light-primary font-label text-label-md'
+            : 'px-3.5 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md';
+        });
+      };
+      window.setOtpChannel = function (ch) {
+        document.getElementById('otp-status-box').textContent = 'Channel switched to ' + ch + ' OTP.';
+      };
+      window.verifyOtpDemo = function () {
+        var val = document.getElementById('otp-code-input').value.trim();
+        var box = document.getElementById('otp-status-box');
+        if (val.length === 6) box.textContent = 'Code ' + val + ' verified successfully (Prototype simulation).';
+        else box.textContent = 'Please enter a 6-digit code to verify.';
+      };
+      window.triggerServiceToast = function (msg) {
+        var toast = document.getElementById('service-toast');
+        toast.textContent = msg;
+        toast.removeAttribute('hidden');
+      };
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,590 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grandview Hotel &amp; Suites — Luxury Hospitality</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3bba674341779845===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#287C72',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E625A',
+        'light-on-primary-container': '#FFFFFF',
+        'light-primary-tint': '#E8F3F1',
+        'light-secondary': '#4A6150',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EBF1EB',
+        'light-on-secondary-container': '#2C3E30',
+        'light-sage': '#A5B9A5',
+        'light-gold': '#C5A46D',
+        'light-gold-container': '#F7F1E5',
+        'light-on-gold-container': '#5A441F',
+        'light-tertiary': '#2B6CB0',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EBF4FF',
+        'light-on-tertiary-container': '#1A406B',
+        'light-error': '#B83A3A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDECEC',
+        'light-on-error-container': '#6E1919',
+        'light-background': '#F8F7F2',
+        'light-on-background': '#263238',
+        'light-surface': '#F8F7F2',
+        'light-surface-dim': '#E8E4DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1EEE6',
+        'light-surface-container': '#EBE7DD',
+        'light-surface-container-high': '#E3DFD3',
+        'light-surface-container-highest': '#DBD6C8',
+        'light-on-surface': '#263238',
+        'light-surface-variant': '#F1EEE6',
+        'light-on-surface-variant': '#525D63',
+        'light-outline': '#68747A',
+        'light-outline-variant': '#E2DDD2',
+        'light-inverse-surface': '#263238',
+        'light-inverse-on-surface': '#F8F7F2',
+        'light-inverse-primary': '#A5D6CF',
+        'light-success': '#2E7D5B',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#E6F4ED',
+        'light-on-success-container': '#154731',
+        'light-warning': '#B45309',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#5C2804',
+        'light-info': '#2B6CB0',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#EBF4FF',
+        'light-on-info-container': '#1A406B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant"', 'sans-serif'],
+        'headline': ['"Cormorant"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-sm': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'display-sm-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Clean White Top Navigation -->
+    <header class="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#top" class="flex items-center gap-2.5 focus-visible:outline-none">
+          <span class="w-2 h-2 rounded-full bg-light-gold" aria-hidden="true"></span>
+          <span class="font-headline text-headline-md text-light-on-surface tracking-tight" data-design-text-token="headline-md">Grandview Hotel &amp; Suites</span>
+        </a>
+
+        <nav aria-label="Primary site navigation" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#about" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">About</a>
+          <a href="#rooms" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Rooms &amp; Suites</a>
+          <a href="#dining" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Dining</a>
+          <a href="#transport" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Car Service</a>
+          <a href="#gallery" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Gallery</a>
+          <a href="#contact" class="font-body text-body-md text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Contact</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../customer-portal/CustomerPortalDashboard.html" class="hidden sm:inline-flex items-center justify-center px-gutter-md py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Guest Portal</span>
+          </a>
+
+          <a href="../admin-dashboard/AdminERPDashboard.html" class="hidden md:inline-flex items-center justify-center px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Staff ERP</span>
+          </a>
+
+          <button id="mobile-nav-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-menu" hidden class="lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-md">
+        <div class="flex flex-col gap-gutter-sm">
+          <a href="#about" class="py-2 font-body text-body-md text-light-on-surface">About</a>
+          <a href="#rooms" class="py-2 font-body text-body-md text-light-on-surface">Rooms &amp; Suites</a>
+          <a href="#dining" class="py-2 font-body text-body-md text-light-on-surface">Dining</a>
+          <a href="#transport" class="py-2 font-body text-body-md text-light-on-surface">Car Services</a>
+          <a href="#gallery" class="py-2 font-body text-body-md text-light-on-surface">Gallery</a>
+          <a href="../customer-portal/CustomerPortalDashboard.html" class="py-2 font-label text-label-lg text-light-primary">Guest Portal</a>
+          <a href="../admin-dashboard/AdminERPDashboard.html" class="py-2 font-label text-label-lg text-light-primary">Staff ERP Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Bright Editorial Hero + Floating White Booking Panel -->
+      <section class="bg-light-surface pt-gutter-xl pb-section">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end mb-gutter-xl">
+            <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+              <div class="inline-flex items-center gap-2">
+                <span class="w-6 h-px bg-light-gold" aria-hidden="true"></span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-widest text-light-on-gold-container">Harbor District · 142 Rooms &amp; Suites</span>
+              </div>
+              <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
+                Sunlit hospitality, crafted for unhurried stays
+              </h1>
+            </div>
+            <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Architectural suites, seasonal coastal dining, private chauffeur transfers, and seamless SMS or WhatsApp verified check-in.
+              </p>
+              <div class="flex items-center gap-gutter-sm">
+                <a href="#rooms" class="inline-flex items-center gap-1.5 px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Suites</span>
+                </a>
+                <a href="../customer-portal/CustomerPortalDashboard.html" class="inline-flex items-center gap-1.5 px-gutter-md py-2.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">My Reservation</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bright Architectural Photo + Floating White Booking Bar -->
+          <div class="relative">
+            <div class="rounded-xl overflow-hidden border border-light-outline-variant shadow-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrC540Bb_idBUojfXo3gKI37KBHpcLo0uJoB8qioNVqfbLb1v3sVxsizkuyqwa4gkX-bwAYOkM9Jrmr07nBFXb7ir56pL9PCq7oBIXDFP22q6eW_N5BWbsH0Ijpo4QZxiaq7Ew9_1lL5IBZ91I4QwloRIPVRD-Kpl4UMq7T2VZ7whBfDO9BWByya5R5d2PfNHQ-_qOmjen5mOhwef5cNFPUJGM7XGdkyolx4edcn2VLBNr_8-lpeHSM1kQ" alt="Sunlit modern hotel lobby with travertine stone and warm oak seating" class="w-full h-[380px] md:h-[460px] object-cover" data-stitch-original-src="52ee86d7b7b773a1===../../images/hotel_hero_lobby.jpg">
+            </div>
+
+            <form id="hero-search-form" class="relative lg:-mt-12 mx-auto max-w-6xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-lg">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-end">
+                <label class="flex flex-col gap-1.5">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Check-in</span>
+                  <input type="date" value="2026-12-18" class="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Check-out</span>
+                  <input type="date" value="2026-12-21" class="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Guests</span>
+                  <select class="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option>2 Adults · 0 Children</option>
+                    <option>1 Adult · 0 Children</option>
+                    <option>2 Adults · 1 Child</option>
+                    <option>3 Adults · 1 Child</option>
+                  </select>
+                </label>
+
+                <label class="flex flex-col gap-1.5">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Room Category</span>
+                  <select class="w-full rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                    <option>All Categories</option>
+                    <option>Deluxe King Suite</option>
+                    <option>Executive Suite</option>
+                    <option>Penthouse Residence</option>
+                  </select>
+                </label>
+
+                <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Search Availability</span>
+                </button>
+              </div>
+              <div id="search-feedback" hidden class="mt-gutter-md rounded border border-light-outline-variant bg-light-success-container px-gutter-md py-2.5 text-light-on-success-container flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-md" class="font-body text-body-md">38 rooms available for Dec 18 – Dec 21, 2026. Instant SMS &amp; WhatsApp OTP confirmation ready.</span>
+                <a href="#rooms" data-design-text-token="label-md" class="font-label text-label-md underline">Select Suite</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editorial Introduction & Amenities (Varied Divider Layout) -->
+      <section id="about" class="py-section max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl border-t border-light-outline-variant">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+          <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+            <span class="font-label text-label-sm uppercase tracking-widest text-light-primary">The Grandview Standard</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+              Quiet residential comfort, connected to every service
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+              From advance reservations and digital check-in to in-room dining and chauffeur dispatch, every detail of your stay is orchestrated with calm precision.
+            </p>
+          </div>
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-gutter-xl gap-y-gutter-lg">
+            <div class="flex items-start gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+              <div class="w-10 h-10 shrink-0 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">king_bed</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">142 Rooms &amp; Suites</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Natural oak finishes, acoustic glazing, and dedicated workspaces.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+              <div class="w-10 h-10 shrink-0 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">room_service</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">24/7 In-Room Dining</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Seasonal kitchen menu with live order preparation tracking.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+              <div class="w-10 h-10 shrink-0 rounded-full bg-light-gold-container text-light-on-gold-container flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">directions_car</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">18 Chauffeur Vehicles</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Flight-synced airport sedans and private city transfers.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+              <div class="w-10 h-10 shrink-0 rounded-full bg-light-primary-tint text-light-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+              </div>
+              <div>
+                <h3 class="font-title text-title-md text-light-on-surface">Instant OTP Verification</h3>
+                <p class="font-body text-body-sm text-light-on-surface-variant">Secure SMS and WhatsApp confirmation with itemized e-receipts.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Room Categories & Luxury Suites (Soft Beige Band) -->
+      <section id="rooms" class="py-section bg-light-surface-container-low border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div>
+              <span class="font-label text-label-sm uppercase tracking-widest text-light-on-gold-container">Accommodations</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Room Categories &amp; Luxury Suites</h2>
+            </div>
+            <a href="../customer-portal/CustomerPortalDashboard.html" data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary-container hover:underline">Manage Existing Booking</a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Room 1 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between rounded-xl border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-state-change">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDTwMEKHAOhnRumuijqRuBP2OeXAiGEd4uNyauv26z-oH7bRcQorKSZQaFgaOu3GtnOuEJHAa3-TZttrUT_U63wh5SPoho5H4sqqAA7yi1El5uFZvChIHkJMMHj8COsKC7EkUni6Pff8Ea53qQMHjJ7fY6lf56MTQlUSik0Tqe1AC5vfLRnnGQ8C6YwJk1j8oHdmDweNLuc2qe13s80or6238EPSAjJXAjI52Qrpz7A1iVbOoCGOjo1EKg" alt="Deluxe King Suite with oak headboard and city view" class="w-full h-60 object-cover" data-stitch-original-src="f6649d30d61ba2f3===../../images/room_deluxe_king.jpg">
+                <div class="p-gutter-lg">
+                  <header class="mb-gutter-sm">
+                    <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                      <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">18 Available</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">48 sqm · Up to 3 Guests</span>
+                    </div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Deluxe King Suite</h3>
+                  </header>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">King bed, skyline window wall, ergonomic desk, rainfall shower, and breakfast included.</p>
+                </div>
+              </div>
+              <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">$285.00 <span class="font-body text-body-sm text-light-on-surface-variant">/ night</span></span>
+                <button type="button" onclick="openBookingModal(&#39;Deluxe King Suite&#39;, 285)" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Reserve Suite</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Room 2 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between rounded-xl border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-state-change">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAGbOrebkkyRT3ETrfapJbR1mCi_kdHPbar9C0NlqCF47XMmAMAGN4c9jbHs09rdwsFBxPIPzJuyl1Ou-DmDB3Q-PqX4PsAYQ1nE7IdNpFkv_KhkHGwBZDEYXUvqe1K74Bgy1PCflQ9F-tQ0Kl-r7PGF2HlB5vUsSepK5VBer6-PQSpIU6BY2xewc3QZUY8vHhjN2uDjoX1Wp7hmJYgnbNVfzT7DK3UAl63M2QmZInnPUXb408wdInFLbAC0Efa" alt="Executive Corner Suite with separate living lounge" class="w-full h-60 object-cover" data-stitch-original-src="efc620cd09505eda===../../images/room_executive_suite.jpg">
+                <div class="p-gutter-lg">
+                  <header class="mb-gutter-sm">
+                    <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                      <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">12 Available</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">72 sqm · Up to 4 Guests</span>
+                    </div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Executive Corner Suite</h3>
+                  </header>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Separate parlor lounge, espresso bar, soaking tub, and priority airport sedan pickup.</p>
+                </div>
+              </div>
+              <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">$440.00 <span class="font-body text-body-sm text-light-on-surface-variant">/ night</span></span>
+                <button type="button" onclick="openBookingModal(&#39;Executive Corner Suite&#39;, 440)" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Reserve Suite</span>
+                </button>
+              </footer>
+            </article>
+
+            <!-- Room 3 -->
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="flex flex-col justify-between rounded-xl border border-light-outline-variant bg-light-surface-container-lowest overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-state-change">
+              <div>
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCDGcCH0Z04uk_WnBPi_HnOM-zl2__1tMpnKOHb9EtXillRK7EVNsTPC25tYyOhFGVvL7UgMiQoE5icAsQ_2erT848Pb_65cnu3ZTkUrK5Aq8BiigFiJKtdz5zTUeAVl0UorQsxlofwQVJvDC_OfG3FPJJoZqa61zy2oWsl_G4gj4tMmNOnsmmi4M0ZLt7oJLozf7jUSyG4Ufz1Y4eZVWWrB9gD4IC0hby6dzyKA4eyiTlY-OxOPFEBD3Com2FkO5xOZA" alt="Penthouse Residence with private dining and terrace" class="w-full h-60 object-cover" data-stitch-original-src="ab51b7e485289b54===../../images/room_penthouse_residence.jpg">
+                <div class="p-gutter-lg">
+                  <header class="mb-gutter-sm">
+                    <div class="flex items-center justify-between gap-gutter-sm mb-1">
+                      <span class="px-2.5 py-0.5 rounded-full bg-light-gold-container text-light-on-gold-container font-label text-label-sm">2 Remaining</span>
+                      <span class="font-body text-body-sm text-light-on-surface-variant">135 sqm · Up to 6 Guests</span>
+                    </div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Penthouse Residence</h3>
+                  </header>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Private panoramic terrace, 6-seat dining room, dedicated butler, and round-trip transfer.</p>
+                </div>
+              </div>
+              <footer class="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">$890.00 <span class="font-body text-body-sm text-light-on-surface-variant">/ night</span></span>
+                <button type="button" onclick="openBookingModal(&#39;Penthouse Residence&#39;, 890)" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-md" class="font-label text-label-md">Reserve Suite</span>
+                </button>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dining & Chauffeur Services (Pure White Band) -->
+      <section class="py-section bg-light-surface-container-lowest">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl flex flex-col gap-section">
+          <div id="dining" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDr4HBdd065WCFBtD7RH-K3D6nzaemBAxNni3x7KWJA2AdKPou4CG3S-dgAsuwMX6QMb3tf3xdl2wKoQL-YRLw8M9XX5A7Y1nLD05E2i6L_WY-z4nmZocQ7mo8VnqCAirldK9JxWEKM8InGZvAcxkNlODUGeSuEvzL-4otNypdpE048HALos72b14Bg3UIZfAg4ML_xxN6jVHnkndaogSjs19CtUDu66rf6ObBHlfECRMogCjrWNR31z1HUrW7ScEM" alt="Hotel dining room with white tablecloths and warm lighting" class="lg:col-span-6 w-full h-80 object-cover rounded-xl border border-light-outline-variant" data-stitch-original-src="9c6d249cf4efd909===../../images/hotel_dining_restaurant.jpg">
+            <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+              <span class="font-label text-label-sm uppercase tracking-widest text-light-primary">Food &amp; Beverage</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Seasonal Dining &amp; 24/7 Room Service</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Savor coastal breakfast, curated business lunches, and evening tasting menus in our sunlit dining room—or order directly to your suite with live kitchen preparation updates.
+              </p>
+              <div class="flex flex-wrap gap-gutter-sm pt-1">
+                <a href="../customer-portal/CustomerPortalDashboard.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">restaurant</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Order In-Room Dining</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div id="transport" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+            <div class="lg:col-span-6 flex flex-col gap-gutter-md order-2 lg:order-1">
+              <span class="font-label text-label-sm uppercase tracking-widest text-light-on-gold-container">Chauffeur &amp; Transfers</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Private Car &amp; Airport Transportation</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                Reserve executive sedans, SUVs, or airport shuttles synchronized with your flight schedule. View assigned driver credentials, vehicle registration, and dispatch status in your Guest Portal.
+              </p>
+              <div class="flex flex-wrap gap-gutter-sm pt-1">
+                <a href="../customer-portal/CustomerPortalDashboard.html" class="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">local_taxi</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Schedule Airport Transfer</span>
+                </a>
+              </div>
+            </div>
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCo9uhCQmG1OcDwIX4wpTH3ir4yT_Lmc8ELs97ZJBWbDoUZchYpU_LIpiaiqZQGmlXtGxliFBeXm_0EMIuahsMrns_3kmhAryDa6NjtG2U08i1qMzkcdptgLJUZ3L4Ulwyx59RsELkaxkLZhIAc2zQQfLGC9hPtOvirWigX_lPY6ALVFXK3H4xYY3wDJmoyCcUascq7YPUOBoWx3fEwAOE2M-BQspqoSluwhWm32mCv71DGHduiw2m5F7-bvQ" alt="Executive black sedan at modern hotel entrance" class="lg:col-span-6 w-full h-80 object-cover rounded-xl border border-light-outline-variant order-1 lg:order-2" data-stitch-original-src="4295925fc0cb0602===../../images/hotel_car_transfer.jpg">
+          </div>
+        </div>
+      </section>
+
+      <!-- Gallery & Guest Testimonials (Warm Ivory) -->
+      <section id="gallery" class="py-section bg-light-surface border-t border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
+          <div class="mb-gutter-xl">
+            <span class="font-label text-label-sm uppercase tracking-widest text-light-primary">Guest Perspectives</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Stories from Recent Stays</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+            <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+              <div class="flex items-center gap-1 text-light-gold mb-gutter-sm" aria-label="5 out of 5 stars">
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface mb-gutter-md">&#34;Check-in took less than two minutes with WhatsApp OTP verification, and our airport sedan was waiting outside Terminal 2.&#34;</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Elena Rostova · Deluxe King Suite</p>
+            </article>
+            <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+              <div class="flex items-center gap-1 text-light-gold mb-gutter-sm" aria-label="5 out of 5 stars">
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface mb-gutter-md">&#34;Quiet rooms, reliable high-speed Wi-Fi, and room service orders arrived hot within 20 minutes.&#34;</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Marcus Vance · Executive Suite</p>
+            </article>
+            <article class="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg">
+              <div class="flex items-center gap-1 text-light-gold mb-gutter-sm" aria-label="5 out of 5 stars">
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                <span class="material-symbols-outlined text-title-sm" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface mb-gutter-md">&#34;Having itemized invoices and advance reservation receipts in the Guest Portal made expense reporting effortless.&#34;</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">David Kim · Penthouse Residence</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Soft Beige Footer -->
+    <footer id="contact" class="border-t border-light-outline-variant bg-light-surface-container-low">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
+        <div>
+          <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface mb-gutter-sm">Grandview Hotel &amp; Suites</h3>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">420 Harbor Boulevard, Suite 100<br>Concierge: +1 (415) 555-0192</p>
+        </div>
+        <div>
+          <h4 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-sm">Accommodations</h4>
+          <ul class="flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+            <li><a href="#rooms" class="hover:text-light-primary">Room Categories</a></li>
+            <li><a href="#dining" class="hover:text-light-primary">Food &amp; Beverage</a></li>
+            <li><a href="#transport" class="hover:text-light-primary">Car Services</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-sm">Portals</h4>
+          <ul class="flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+            <li><a href="../customer-portal/CustomerPortalDashboard.html" class="hover:text-light-primary">Customer Portal</a></li>
+            <li><a href="../admin-dashboard/AdminERPDashboard.html" class="hover:text-light-primary">Admin ERP Dashboard</a></li>
+            <li><a href="#about" class="hover:text-light-primary">FAQ &amp; Check-in Policy</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface mb-gutter-sm">Legal</h4>
+          <ul class="flex flex-col gap-1.5 font-body text-body-sm text-light-on-surface-variant">
+            <li><a href="#contact" class="hover:text-light-primary">Privacy Policy</a></li>
+            <li><a href="#contact" class="hover:text-light-primary">Terms &amp; Conditions</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Quick Reservation Modal (Light Only) -->
+  <div id="booking-modal" hidden class="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
+    <div class="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl">
+      <div class="flex items-center justify-between mb-gutter-md">
+        <h3 id="modal-room-title" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Reserve Suite</h3>
+        <button type="button" onclick="closeBookingModal()" aria-label="Close modal" class="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-light-surface-container-low text-light-on-surface">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-gutter-md">
+        <p id="modal-room-rate" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant"></p>
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Guest Full Name</span>
+          <input type="text" value="Elena Rostova" class="rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface">
+        </label>
+        <label class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Phone for SMS / WhatsApp OTP</span>
+          <input type="tel" value="+1 (415) 555-0148" class="rounded border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface">
+        </label>
+        <div class="flex justify-end gap-gutter-sm pt-gutter-sm">
+          <button type="button" onclick="closeBookingModal()" class="px-gutter-md py-2 rounded border border-light-outline-variant text-light-on-surface">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cancel</span>
+          </button>
+          <a href="../customer-portal/CustomerPortalDashboard.html" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Continue to OTP &amp; Payment</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var mobileBtn = document.getElementById('mobile-nav-btn');
+      var mobileMenu = document.getElementById('mobile-nav-menu');
+      if (mobileBtn && mobileMenu) {
+        mobileBtn.addEventListener('click', function () {
+          var hidden = mobileMenu.hasAttribute('hidden');
+          if (hidden) { mobileMenu.removeAttribute('hidden'); mobileBtn.setAttribute('aria-expanded', 'true'); }
+          else { mobileMenu.setAttribute('hidden', ''); mobileBtn.setAttribute('aria-expanded', 'false'); }
+        });
+      }
+      var searchForm = document.getElementById('hero-search-form');
+      var feedback = document.getElementById('search-feedback');
+      if (searchForm && feedback) {
+        searchForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          feedback.removeAttribute('hidden');
+        });
+      }
+      window.openBookingModal = function (name, rate) {
+        document.getElementById('modal-room-title').textContent = 'Reserve ' + name;
+        document.getElementById('modal-room-rate').textContent = 'Rate: $' + rate.toFixed(2) + ' / night · Prototype preview (no live payment)';
+        document.getElementById('booking-modal').removeAttribute('hidden');
+      };
+      window.closeBookingModal = function () {
+        document.getElementById('booking-modal').setAttribute('hidden', '');
+      };
+    })();
+  </script>
+
+
+</body></html>

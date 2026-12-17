@@ -1,6 +1,6 @@
 {
-  "name": "Aurelia Grand Hotel & Hospitality ERP",
-  "description": "Luxury hotel public website and complete hospitality operations ERP for room inventory, manual bookings, food & beverage stock, private fleet, CRM, and financial tracking.",
+  "name": "Grandview Hotel & Suites",
+  "description": "Sunlit luxury hospitality platform featuring the Grandview Hotel & Suites public website, interactive Guest Portal with OTP verification, checkout, and hotel services, and a live Staff ERP desk.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
