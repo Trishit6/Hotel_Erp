@@ -1,8 +1,6 @@
-export type AppView = 'home' | 'portal' | 'erp';
+export type AppView = 'home' | 'portal' | 'admin';
 
 export type PortalTab = 'overview' | 'otp-payment' | 'services';
-
-export type ErpTab = 'overview' | 'reservations' | 'services';
 
 export type ServiceModalType = 'dining' | 'housekeeping' | 'transport' | null;
 

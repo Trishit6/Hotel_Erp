@@ -2,10 +2,20 @@ import { Reservation } from '../types';
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export function formatCurrency(amount: number): string {
+// Legacy admin ERP image maps (root-relative URLs resolved by the Vite asset-copy plugin).
+export const HERO_LOBBY_IMAGE = '/src/assets/images/grandview_hero_lobby_1797516404340.jpg';
+
+export const ROOM_CATEGORY_IMAGES: Record<string, string> = {
+  'Deluxe King': '/src/assets/images/room_deluxe_king_1797516405086.jpg',
+  'Garden Double': '/src/assets/images/room_deluxe_king_1797516405086.jpg',
+  'Executive Suite': '/src/assets/images/room_executive_suite_1797516405934.jpg',
+  Penthouse: '/src/assets/images/room_penthouse_suite_1797516406385.jpg',
+};
+
+export function formatCurrency(amount: number, showDecimals = true): string {
   const abs = Math.abs(amount).toLocaleString('en-US', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    minimumFractionDigits: showDecimals ? 2 : 0,
+    maximumFractionDigits: showDecimals ? 2 : 0,
   });
   return amount < 0 ? `-$${abs}` : `$${abs}`;
 }
@@ -68,6 +78,58 @@ export function parseGuestCount(guestsLabel: string): number {
   const matches = guestsLabel.match(/\d+/g);
   if (!matches) return 2;
   return matches.reduce((sum, n) => sum + Number(n), 0);
+}
+
+export function formatCurrentTime(): string {
+  return new Date().toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+}
+
+export function diffNights(checkIn: string, checkOut: string): number {
+  const start = parseIsoDate(checkIn);
+  const end = parseIsoDate(checkOut);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 1;
+  const ms = end.getTime() - start.getTime();
+  return Math.max(1, Math.round(ms / (1000 * 60 * 60 * 24)));
+}
+
+export function formatShortDateRange(checkIn: string, checkOut: string): string {
+  const start = parseIsoDate(checkIn);
+  const end = parseIsoDate(checkOut);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return `${checkIn} – ${checkOut}`;
+  const startMonth = start.toLocaleString('en-US', { month: 'short' });
+  const endMonth = end.toLocaleString('en-US', { month: 'short' });
+  if (startMonth === endMonth) {
+    return `${startMonth} ${start.getDate()}–${end.getDate()}`;
+  }
+  return `${startMonth} ${start.getDate()}–${endMonth} ${end.getDate()}`;
+}
+
+export function downloadCsv(filename: string, headers: string[], rows: (string | number)[][]): void {
+  const escapeCell = (cell: string | number): string => {
+    const str = String(cell ?? '');
+    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  };
+  const csvContent = [
+    headers.map(escapeCell).join(','),
+    ...rows.map((row) => row.map(escapeCell).join(',')),
+  ].join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', filename);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
 }
 
 export function downloadReceiptText(reservation: Reservation, roomName: string) {

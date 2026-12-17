@@ -4,13 +4,13 @@
  */
 
 import { useEffect, useState } from 'react';
+import { AdminPanel } from './components/AdminPanel';
 import { BookingModal } from './components/BookingModal';
 import { GuestPortal } from './components/GuestPortal';
 import { PolicyModal } from './components/PolicyModal';
 import { PublicHomepage } from './components/PublicHomepage';
 import { ReceiptModal } from './components/ReceiptModal';
 import { ServiceRequestModal } from './components/ServiceRequestModal';
-import { StaffERP } from './components/StaffERP';
 import { CreateReservationInput, useHotelStore } from './hooks/useHotelStore';
 import {
   AppView,
@@ -22,12 +22,40 @@ import {
   ServiceModalType,
 } from './types';
 
+const VIEW_PATHS: Record<AppView, string> = {
+  home: '/',
+  portal: '/portal',
+  admin: '/admin',
+};
+
+const VIEW_TITLES: Record<AppView, string> = {
+  home: 'Grandview Hotel & Suites — Luxury Hospitality',
+  portal: 'Guest Portal — Grandview Hotel & Suites',
+  admin: 'Admin Panel — Grandview Hotel & Suites',
+};
+
+function viewFromPathname(pathname: string): AppView {
+  const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  if (path === '/portal') return 'portal';
+  if (path === '/admin' || path === '/erp') return 'admin';
+  return 'home';
+}
+
+function legacyHashView(): AppView | null {
+  const legacyHash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (legacyHash === 'portal') return 'portal';
+  if (legacyHash === 'admin' || legacyHash === 'erp') return 'admin';
+  return null;
+}
+
 function readInitialView(): AppView {
   if (typeof window === 'undefined') return 'home';
-  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-  if (hash === 'portal') return 'portal';
-  if (hash === 'erp') return 'erp';
-  return 'home';
+  const legacyView = legacyHashView();
+  if (legacyView) {
+    window.history.replaceState(null, '', VIEW_PATHS[legacyView]);
+    return legacyView;
+  }
+  return viewFromPathname(window.location.pathname);
 }
 
 export default function App() {
@@ -53,35 +81,39 @@ export default function App() {
     searched: false,
   });
 
-  // Sync document title & browser hash on view change
+  // Sync document title & clean URL on view change
   useEffect(() => {
-    if (view === 'portal') {
-      document.title = 'Guest Portal — Grandview Hotel & Suites';
-      if (window.location.hash !== '#/portal') window.history.replaceState(null, '', '#/portal');
-    } else if (view === 'erp') {
-      document.title = 'Staff ERP — Grandview Hotel & Suites';
-      if (window.location.hash !== '#/erp') window.history.replaceState(null, '', '#/erp');
-    } else {
-      document.title = 'Grandview Hotel & Suites — Luxury Hospitality';
-      if (window.location.hash === '#/portal' || window.location.hash === '#/erp') {
-        window.history.replaceState(null, '', '#/');
-      }
+    document.title = VIEW_TITLES[view];
+    const targetPath = VIEW_PATHS[view];
+    if (window.location.pathname !== targetPath) {
+      window.history.replaceState(null, '', targetPath);
     }
   }, [view]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-      if (hash === 'portal') setView('portal');
-      else if (hash === 'erp') setView('erp');
-      else if (hash === '' || hash === 'top') setView('home');
+    const syncViewFromLocation = () => {
+      const legacyView = legacyHashView();
+      if (legacyView) {
+        window.history.replaceState(null, '', VIEW_PATHS[legacyView]);
+        setView(legacyView);
+        return;
+      }
+      setView(viewFromPathname(window.location.pathname));
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', syncViewFromLocation);
+    window.addEventListener('hashchange', syncViewFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncViewFromLocation);
+      window.removeEventListener('hashchange', syncViewFromLocation);
+    };
   }, []);
 
   const navigateTo = (nextView: AppView) => {
     setView(nextView);
+    const nextPath = VIEW_PATHS[nextView];
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -168,7 +200,7 @@ export default function App() {
           availabilityByCategory={store.availabilityByCategory}
           onOpenBooking={(roomId) => handleOpenBooking(roomId, 'guest')}
           onOpenPortal={handleOpenPortal}
-          onOpenErp={() => navigateTo('erp')}
+          onOpenErp={() => navigateTo('admin')}
           onOpenPolicy={setPolicyModal}
         />
       )}
@@ -187,7 +219,7 @@ export default function App() {
           onChangeTab={setPortalTab}
           onSelectInvoiceId={setSelectedInvoiceId}
           onOpenHome={() => navigateTo('home')}
-          onOpenErp={() => navigateTo('erp')}
+          onOpenErp={() => navigateTo('admin')}
           onOpenServiceModal={setServiceModal}
           onOpenReceipt={setReceiptReservation}
           onVerifyOtp={store.verifyGuestOtp}
@@ -204,20 +236,10 @@ export default function App() {
         />
       )}
 
-      {view === 'erp' && (
-        <StaffERP
-          reservations={store.state.reservations}
-          serviceRequests={store.state.serviceRequests}
-          availabilityByCategory={store.availabilityByCategory}
-          occupiedRoomsCount={store.occupiedRoomsCount}
+      {view === 'admin' && (
+        <AdminPanel
           onOpenHome={() => navigateTo('home')}
           onOpenPortal={() => handleOpenPortal()}
-          onOpenWalkInBooking={() => handleOpenBooking('deluxe-king', 'walkin')}
-          onOpenReceipt={setReceiptReservation}
-          onUpdateReservationStatus={store.updateReservationStatus}
-          onMarkPaid={store.payReservation}
-          onUpdateServiceStatus={store.updateServiceStatus}
-          onResetDemoData={store.resetDemoData}
         />
       )}
 

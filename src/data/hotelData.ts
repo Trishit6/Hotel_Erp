@@ -298,7 +298,7 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       otpChannel: 'SMS',
       createdAt: '2026-09-14',
     },
-    // Additional guest records surfaced in Staff ERP for realistic front desk ops
+    // Additional guest records surfaced in the Admin Panel for realistic front desk ops
     {
       id: 'RES-2026-0839',
       invoiceId: 'INV-0839',
@@ -446,7 +446,7 @@ export const POLICY_CONTENT = {
       },
       {
         heading: 'Local Browser Storage',
-        body: 'This interactive web application stores your reservations, service requests, and verification changes locally in your browser so you can explore the Guest Portal and Staff ERP workflows without sharing live payment details.',
+        body: 'This interactive web application stores your reservations, service requests, and verification changes locally in your browser so you can explore the Guest Portal and Admin Panel workflows without sharing live payment details.',
       },
     ],
   },

@@ -370,7 +370,7 @@ export function GuestPortal({
                       }}
                       className="w-full text-left px-2.5 py-2 rounded-lg font-body text-body-sm text-light-primary hover:bg-light-primary-tint"
                     >
-                      Switch to Staff ERP Desk
+                      Switch to Admin Panel
                     </button>
                   </div>
                 </div>

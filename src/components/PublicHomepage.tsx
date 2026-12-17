@@ -139,7 +139,7 @@ export function PublicHomepage({
               onClick={onOpenErp}
               className="hidden md:inline-flex items-center justify-center px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap shrink-0"
             >
-              <span className="font-label text-label-md">Staff ERP</span>
+              <span className="font-label text-label-md">Admin Panel</span>
             </button>
 
             <button
@@ -191,7 +191,7 @@ export function PublicHomepage({
                   }}
                   className="w-full py-2.5 px-gutter-md rounded-lg bg-light-primary text-left font-label text-label-lg text-light-on-primary"
                 >
-                  Staff ERP Dashboard
+                  Admin Panel
                 </button>
               </div>
             </div>
@@ -766,7 +766,7 @@ export function PublicHomepage({
                   onClick={onOpenErp}
                   className="hover:text-light-primary transition-colors"
                 >
-                  Admin ERP Dashboard
+                  Admin Panel
                 </button>
               </li>
               <li>
