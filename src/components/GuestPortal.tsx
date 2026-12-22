@@ -915,7 +915,7 @@ export function GuestPortal({
                       setJustPaidBanner(null);
                       onSelectInvoiceId(e.target.value);
                     }}
-                    className="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                    className="w-full min-w-0 rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                   >
                     {checkoutOptions.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -949,7 +949,7 @@ export function GuestPortal({
                     <select
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                      className="w-full min-w-0 rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                     >
                       {PAYMENT_METHODS.map((method) => (
                         <option key={method} value={method}>

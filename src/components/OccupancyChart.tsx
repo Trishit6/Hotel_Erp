@@ -106,7 +106,7 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
       </div>
 
       <div className="relative w-full overflow-x-auto">
-        <div className="relative min-w-[440px]">
+        <div className={`relative ${range === '14d' ? 'min-w-[520px]' : 'min-w-[310px]'}`}>
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="w-full h-52 overflow-visible"
@@ -193,7 +193,6 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
                     aria-label={`${point.label}: ${point.occupancyPct}% occupancy, ₹${point.revenueK.toFixed(1)}k revenue, ₹${point.adr} ADR`}
                     onMouseEnter={() => setHoveredIdx(idx)}
                     onClick={() => setHoveredIdx((prev) => (prev === idx ? null : idx))}
-                    onFocus={() => setHoveredIdx(idx)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -281,7 +280,7 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
             {hovered.label}: {hovered.occupancyPct}% · ₹{hovered.revenueK.toFixed(1)}k · ADR ₹{hovered.adr}
           </span>
         ) : (
-          <span>Tap a bar to inspect · Swipe to scroll</span>
+          <span>{range === '14d' ? 'Tap a bar to inspect · Swipe to scroll' : 'Tap a bar to inspect'}</span>
         )}
       </div>
     </article>
