@@ -19,7 +19,7 @@ export type ModuleId =
 
 export type RoomCategory = 'Deluxe King' | 'Executive Suite' | 'Penthouse' | 'Garden Double';
 
-export type BookingStatus = 'Checked In' | 'Confirmed' | 'Pending OTP' | 'Checked Out' | 'Cancelled';
+export type BookingStatus = 'Checked In' | 'Confirmed' | 'Checked Out' | 'Cancelled';
 export type PaymentStatus = 'Paid in Full' | 'Advance Paid' | 'Pending Payment' | 'Refunded';
 
 export interface Booking {
@@ -71,7 +71,6 @@ export interface Room {
   notes?: string;
 }
 
-export type OtpStatus = 'WhatsApp Verified' | 'SMS Verified' | 'Pending';
 export type GuestTier = 'Standard' | 'Gold' | 'VIP';
 
 export interface Guest {
@@ -80,7 +79,6 @@ export interface Guest {
   name: string;
   phone: string;
   email: string;
-  otpStatus: OtpStatus;
   stays: number;
   lifetimeSpend: number;
   tier: GuestTier;
@@ -241,8 +239,6 @@ export interface PropertySettings {
   currency: 'INR';
   checkInTime: string;
   checkOutTime: string;
-  otpProvider: 'SMS & WhatsApp' | 'SMS Only' | 'WhatsApp Only';
-  requireOtpForPublic: boolean;
   paymentGateway: 'Stripe Connect' | 'Adyen Hospitality';
   autoAssignHousekeepingOnCheckout: boolean;
 }

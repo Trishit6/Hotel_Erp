@@ -15,7 +15,7 @@ interface OverviewViewProps {
   onSelectBooking: (bookingId: string) => void;
 }
 
-type OverviewFilter = 'all' | 'Checked In' | 'Pending OTP';
+type OverviewFilter = 'all' | 'Checked In' | 'Confirmed';
 
 export function OverviewView({
   propertyId,
@@ -171,7 +171,7 @@ export function OverviewView({
               [
                 { id: 'all', label: 'All' },
                 { id: 'Checked In', label: 'Checked In' },
-                { id: 'Pending OTP', label: 'Pending OTP' },
+                { id: 'Confirmed', label: 'Confirmed' },
               ] as const
             ).map((btn) => {
               const active = filter === btn.id;
@@ -181,7 +181,7 @@ export function OverviewView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setFilter(btn.id)}
-                  className={`px-3 py-1 rounded-sm border font-label text-label-sm transition-colors whitespace-nowrap shrink-0 ${
+                  className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm transition-colors whitespace-nowrap shrink-0 ${
                     active
                       ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                       : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface'

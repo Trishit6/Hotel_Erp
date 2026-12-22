@@ -138,9 +138,9 @@ export default function App() {
 
     if (bookingModalMode === 'guest') {
       setSelectedInvoiceId(created.id);
-      setPortalTab('otp-payment');
+      setPortalTab('checkout');
       setPortalToast(
-        `Reservation ${created.id} created. Verify your OTP or complete checkout below.`
+        `Reservation ${created.id} created. Complete checkout below.`
       );
       navigateTo('portal');
     }
@@ -222,7 +222,6 @@ export default function App() {
           onOpenErp={() => navigateTo('admin')}
           onOpenServiceModal={setServiceModal}
           onOpenReceipt={setReceiptReservation}
-          onVerifyOtp={store.verifyGuestOtp}
           onPayReservation={store.payReservation}
           onPayIncidentals={store.payIncidentals}
           onCancelReservation={(id) => {

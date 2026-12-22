@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Car, CheckCircle2, Plus, Search, Utensils, X } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Car, Plus, Search, Utensils, X } from 'lucide-react';
 import type {
   CarTransfer,
   FnbOrder,
@@ -25,10 +26,9 @@ interface CrmModuleProps {
   onBack: () => void;
   onSelectGuest: (id: string) => void;
   onAddGuest: (input: { name: string; phone: string; email: string; tier: GuestTier; preferences: string }) => void;
-  onVerifyOtp: (id: string) => void;
 }
 
-export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyOtp }: CrmModuleProps) {
+export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest }: CrmModuleProps) {
   const [tier, setTier] = useState<'All' | GuestTier>('All');
   const [query, setQuery] = useState('');
   const [showAdd, setShowAdd] = useState(false);
@@ -69,7 +69,7 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">CRM &amp; Customers</h2>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Guest directory, verification status &amp; stay history
+            Guest directory &amp; stay history
           </p>
         </div>
         <div className="flex items-center gap-gutter-sm">
@@ -98,7 +98,7 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
               key={t}
               type="button"
               onClick={() => setTier(t)}
-              className={`px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
+              className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
                 tier === t
                   ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                   : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant'
@@ -145,19 +145,7 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
               <StatusBadge label={g.tier} tone={g.tier === 'Standard' ? 'neutral' : 'gold'} />
             </div>
             <p className="font-mono text-mono-sm text-light-on-surface-variant">{g.phone}</p>
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant" onClick={(e) => e.stopPropagation()}>
-              {g.otpStatus === 'Pending' ? (
-                <button
-                  type="button"
-                  onClick={() => onVerifyOtp(g.id)}
-                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm"
-                >
-                  <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                  Verify OTP
-                </button>
-              ) : (
-                <StatusBadge label={g.otpStatus} />
-              )}
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-light-outline-variant">
               <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
                 {g.stays} stays · {formatCurrency(g.lifetimeSpend, false)}
               </span>
@@ -172,7 +160,6 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
             <tr>
               <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Guest</th>
               <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Phone</th>
-              <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">OTP Status</th>
               <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">Stays</th>
               <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">Spend</th>
               <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Tier</th>
@@ -192,20 +179,6 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
                 <td className="px-gutter-md py-3 font-mono text-mono-sm text-light-on-surface-variant whitespace-nowrap">
                   {g.phone}
                 </td>
-                <td className="px-gutter-md py-3 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                  {g.otpStatus === 'Pending' ? (
-                    <button
-                      type="button"
-                      onClick={() => onVerifyOtp(g.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm hover:opacity-85"
-                    >
-                      <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
-                      Verify OTP
-                    </button>
-                  ) : (
-                    <StatusBadge label={g.otpStatus} />
-                  )}
-                </td>
                 <td className="px-gutter-md py-3 text-right font-mono text-mono-md tabular-nums">{g.stays}</td>
                 <td className="px-gutter-md py-3 text-right font-mono text-mono-md tabular-nums">
                   {formatCurrency(g.lifetimeSpend, false)}
@@ -219,16 +192,24 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
         </table>
       </div>
 
-      {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+      {showAdd && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowAdd(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
+          >
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm text-light-on-surface">Add Guest Profile</h3>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowAdd(false)}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
+                className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -283,24 +264,25 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
                   className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md"
                 />
               </label>
-              <div className="sm:col-span-2 flex justify-end gap-gutter-sm pt-2">
+              <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAdd(false)}
-                  className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
                 >
                   Save Guest
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -523,19 +505,27 @@ export function FnbModule({
         </div>
       )}
 
-      {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
-          <div className="w-full max-w-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] flex flex-col">
+      {showNew && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowNew(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] flex flex-col"
+          >
             <div className="flex items-center justify-between mb-gutter-md">
-              <div className="flex items-center gap-2">
-                <Utensils className="w-4 h-4 text-light-primary" aria-hidden="true" />
-                <h3 className="font-headline text-headline-sm">New In-Room Dining Order</h3>
+              <div className="flex items-center gap-2 min-w-0">
+                <Utensils className="w-4 h-4 text-light-primary shrink-0" aria-hidden="true" />
+                <h3 className="font-headline text-headline-sm truncate">New In-Room Dining Order</h3>
               </div>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowNew(false)}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
+                className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -562,26 +552,28 @@ export function FnbModule({
                   .map((item) => {
                     const qty = cart[item.id] ?? 0;
                     return (
-                      <div key={item.id} className="flex items-center justify-between px-3 py-2.5 bg-light-surface/40">
-                        <div>
+                      <div key={item.id} className="flex items-center justify-between gap-3 px-3 py-2.5 bg-light-surface/40">
+                        <div className="min-w-0">
                           <p className="font-body text-body-md text-light-on-surface">{item.name}</p>
                           <p className="font-mono text-mono-sm text-light-on-surface-variant">
                             {formatCurrency(item.price)}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
+                            aria-label={`Remove one ${item.name}`}
                             onClick={() => setCart((c) => ({ ...c, [item.id]: Math.max(0, (c[item.id] ?? 0) - 1) }))}
-                            className="w-7 h-7 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label"
+                            className="w-9 h-9 sm:w-7 sm:h-7 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label"
                           >
                             -
                           </button>
                           <span className="w-5 text-center font-mono text-mono-md tabular-nums">{qty}</span>
                           <button
                             type="button"
+                            aria-label={`Add one ${item.name}`}
                             onClick={() => setCart((c) => ({ ...c, [item.id]: (c[item.id] ?? 0) + 1 }))}
-                            className="w-7 h-7 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label"
+                            className="w-9 h-9 sm:w-7 sm:h-7 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label"
                           >
                             +
                           </button>
@@ -591,22 +583,22 @@ export function FnbModule({
                   })}
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-light-outline-variant">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm pt-2 border-t border-light-outline-variant">
                 <span className="font-label text-label-md text-light-on-surface">
                   Total: <span className="font-mono text-mono-md tabular-nums">{formatCurrency(cartTotal)}</span>
                 </span>
-                <div className="flex gap-gutter-sm">
+                <div className="flex flex-col-reverse sm:flex-row gap-gutter-sm">
                   <button
                     type="button"
                     onClick={() => setShowNew(false)}
-                    className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
+                    className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={cartItems.length === 0}
-                    className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md disabled:opacity-45"
+                    className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md disabled:opacity-45"
                   >
                     Send to Kitchen
                   </button>
@@ -614,7 +606,8 @@ export function FnbModule({
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -705,7 +698,7 @@ export function RoomServiceModule({
             key={p}
             type="button"
             onClick={() => setPriorityFilter(p)}
-            className={`px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
+            className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
               priorityFilter === p
                 ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                 : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant'
@@ -828,16 +821,24 @@ export function RoomServiceModule({
         </table>
       </div>
 
-      {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+      {showNew && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowNew(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
+          >
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Log Room Service Request</h3>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowNew(false)}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
+                className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -893,24 +894,25 @@ export function RoomServiceModule({
                   ))}
                 </select>
               </label>
-              <div className="sm:col-span-2 flex justify-end gap-gutter-sm pt-2">
+              <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-2">
                 <button
                   type="button"
                   onClick={() => setShowNew(false)}
-                  className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
                 >
                   Save Request
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -1123,16 +1125,24 @@ export function CarServiceModule({ transfers, onBack, onCreate, onUpdate }: CarS
         </table>
       </div>
 
-      {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+      {showNew && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowNew(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
+          >
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Schedule Guest Transfer</h3>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowNew(false)}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
+                className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1211,24 +1221,25 @@ export function CarServiceModule({ transfers, onBack, onCreate, onUpdate }: CarS
                   className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md"
                 />
               </label>
-              <div className="sm:col-span-2 flex justify-end gap-gutter-sm pt-2">
+              <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-2">
                 <button
                   type="button"
                   onClick={() => setShowNew(false)}
-                  className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
                 >
                   Schedule
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

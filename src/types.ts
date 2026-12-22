@@ -1,12 +1,10 @@
 export type AppView = 'home' | 'portal' | 'admin';
 
-export type PortalTab = 'overview' | 'otp-payment' | 'services';
+export type PortalTab = 'overview' | 'stays' | 'services' | 'checkout';
 
 export type ServiceModalType = 'dining' | 'housekeeping' | 'transport' | null;
 
 export type PolicyType = 'faq' | 'privacy' | 'terms' | null;
-
-export type OtpChannel = 'SMS' | 'WhatsApp';
 
 export type RoomCategoryId = 'deluxe-king' | 'executive-corner' | 'penthouse-residence';
 
@@ -49,8 +47,6 @@ export interface Reservation {
   paymentStatus: PaymentStatus;
   paymentMethod?: string;
   paidAt?: string;
-  otpVerified: boolean;
-  otpChannel: OtpChannel;
   wifiCode?: string;
   specialRequests?: string;
   createdAt: string;
@@ -90,9 +86,6 @@ export interface GuestProfile {
   phone: string;
   membershipTier: string;
   staysCount: number;
-  otpVerified: boolean;
-  otpChannel: OtpChannel;
-  lastVerifiedCode: string;
 }
 
 export interface SearchCriteria {

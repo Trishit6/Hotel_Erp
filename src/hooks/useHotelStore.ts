@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { INITIAL_HOTEL_STATE, ROOM_CATEGORIES, ROOM_MAP, TOTAL_HOTEL_ROOMS } from '../data/hotelData';
 import {
   HotelState,
-  OtpChannel,
   Reservation,
   ReservationStatus,
   RoomCategoryId,
@@ -11,7 +10,7 @@ import {
 } from '../types';
 import { formatCurrency, formatShortDate, parseGuestCount } from '../utils/format';
 
-const STORAGE_KEY = 'grandview_hotel_state_v1';
+const STORAGE_KEY = 'grandview_hotel_state_v2';
 
 const BASE_ROOM_NUMBERS: Record<RoomCategoryId, string[]> = {
   'deluxe-king': ['405', '409', '414', '502', '508', '511'],
@@ -160,8 +159,6 @@ export function useHotelStore() {
         discount: isPrimary ? 50 : 0,
         status: 'Confirmed',
         paymentStatus: 'Pending',
-        otpVerified: isPrimary ? prev.guest.otpVerified : false,
-        otpChannel: prev.guest.otpChannel,
         specialRequests: input.specialRequests?.trim() || undefined,
         createdAt: '2026-12-17',
       };
@@ -199,8 +196,6 @@ export function useHotelStore() {
         discount: (input.isPrimaryGuest ?? true) ? 50 : 0,
         status: 'Confirmed',
         paymentStatus: 'Pending',
-        otpVerified: state.guest.otpVerified,
-        otpChannel: state.guest.otpChannel,
         specialRequests: input.specialRequests?.trim() || undefined,
         createdAt: '2026-12-17',
       }
@@ -263,22 +258,6 @@ export function useHotelStore() {
     },
     []
   );
-
-  const verifyGuestOtp = useCallback((channel: OtpChannel, phone: string, code: string) => {
-    setState((prev) => ({
-      ...prev,
-      guest: {
-        ...prev.guest,
-        phone: phone.trim() || prev.guest.phone,
-        otpChannel: channel,
-        otpVerified: true,
-        lastVerifiedCode: code,
-      },
-      reservations: prev.reservations.map((r) =>
-        r.isPrimaryGuest ? { ...r, otpVerified: true, otpChannel: channel } : r
-      ),
-    }));
-  }, []);
 
   const createDiningOrder = useCallback(
     (items: { name: string; qty: number; price: number }[], notes: string) => {
@@ -443,7 +422,6 @@ export function useHotelStore() {
     payReservation,
     payIncidentals,
     updateReservationStatus,
-    verifyGuestOtp,
     createDiningOrder,
     createHousekeepingRequest,
     createTransportRequest,

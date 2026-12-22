@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { CheckCircle2, CreditCard, Download, LogIn, LogOut, X, XCircle } from 'lucide-react';
+import { CreditCard, Download, LogIn, LogOut, X, XCircle } from 'lucide-react';
 import type {
   Booking,
   BookingStatus,
@@ -129,21 +129,11 @@ export function BookingDrawer({
       <div className="flex flex-col gap-2 pt-2 border-t border-light-outline-variant">
         <p className="font-label text-label-sm text-light-on-surface-variant">Reservation Actions</p>
         <div className="flex flex-wrap gap-gutter-sm">
-          {booking.status === 'Pending OTP' && (
-            <button
-              type="button"
-              onClick={() => onUpdateStatus(booking.id, 'Confirmed')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              Verify OTP &amp; Confirm
-            </button>
-          )}
           {booking.status === 'Confirmed' && (
             <button
               type="button"
               onClick={() => onUpdateStatus(booking.id, 'Checked In')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
             >
               <LogIn className="w-4 h-4" />
               Check In Guest
@@ -153,17 +143,17 @@ export function BookingDrawer({
             <button
               type="button"
               onClick={() => onUpdateStatus(booking.id, 'Checked Out')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
             >
               <LogOut className="w-4 h-4" />
               Complete Check-Out
             </button>
           )}
-          {(booking.status === 'Confirmed' || booking.status === 'Pending OTP') && (
+          {booking.status === 'Confirmed' && (
             <button
               type="button"
               onClick={() => onUpdateStatus(booking.id, 'Cancelled')}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm border border-light-error/40 text-light-error font-label text-label-md hover:bg-light-error-container"
+              className="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-sm border border-light-error/40 text-light-error font-label text-label-md hover:bg-light-error-container"
             >
               <XCircle className="w-4 h-4" />
               Cancel Booking
@@ -174,7 +164,7 @@ export function BookingDrawer({
           <button
             type="button"
             onClick={() => onOpenInvoice(invoice.id)}
-            className="mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-light-outline-variant bg-light-surface font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
+            className="mt-2 min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-light-outline-variant bg-light-surface font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
           >
             <CreditCard className="w-4 h-4 text-light-primary" />
             Open Folio ({invoice.invoiceCode})
@@ -295,7 +285,6 @@ export function GuestDrawer({ guest, bookings, onClose, onSelectBooking }: Guest
   return (
     <DrawerFrame title={guest.name} subtitle={`${guest.tier} Tier · ${guest.stays} stays`} onClose={onClose}>
       <div className="flex items-center gap-2">
-        <StatusBadge label={guest.otpStatus} />
         <StatusBadge label={guest.tier} tone={guest.tier === 'Standard' ? 'neutral' : 'gold'} />
       </div>
 

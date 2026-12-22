@@ -334,7 +334,7 @@ export function NotificationsModule({
         <button
           type="button"
           onClick={() => setOnlyUnread(false)}
-          className={`px-3 py-1 rounded-sm border font-label text-label-sm ${
+          className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm ${
             !onlyUnread
               ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
               : 'border-light-outline-variant text-light-on-surface-variant'
@@ -345,7 +345,7 @@ export function NotificationsModule({
         <button
           type="button"
           onClick={() => setOnlyUnread(true)}
-          className={`px-3 py-1 rounded-sm border font-label text-label-sm ${
+          className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm ${
             onlyUnread
               ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
               : 'border-light-outline-variant text-light-on-surface-variant'
@@ -500,7 +500,7 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">System Settings</h2>
           <p className="font-body text-body-sm text-light-on-surface-variant">
-            Hotel info, tax rules, OTP provider, payment gateway &amp; operational defaults
+            Hotel info, tax rules, payment gateway &amp; operational defaults
           </p>
         </div>
         <button
@@ -551,18 +551,6 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-label text-label-md">OTP Provider</span>
-          <select
-            value={form.otpProvider}
-            onChange={(e) => setForm({ ...form, otpProvider: e.target.value as PropertySettings['otpProvider'] })}
-            className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md"
-          >
-            <option value="SMS & WhatsApp">SMS &amp; WhatsApp</option>
-            <option value="SMS Only">SMS Only</option>
-            <option value="WhatsApp Only">WhatsApp Only</option>
-          </select>
-        </label>
-        <label className="flex flex-col gap-1">
           <span className="font-label text-label-md">Payment Gateway</span>
           <select
             value={form.paymentGateway}
@@ -595,17 +583,6 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
         </div>
 
         <label className="md:col-span-2 flex items-center gap-2.5 pt-1 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.requireOtpForPublic}
-            onChange={(e) => setForm({ ...form, requireOtpForPublic: e.target.checked })}
-            className="w-4 h-4 accent-light-primary"
-          />
-          <span className="font-body text-body-md text-light-on-surface">
-            Require OTP verification for bookings submitted through the Public Site
-          </span>
-        </label>
-        <label className="md:col-span-2 flex items-center gap-2.5 cursor-pointer">
           <input
             type="checkbox"
             checked={form.autoAssignHousekeepingOnCheckout}

@@ -149,7 +149,6 @@ export function downloadReceiptText(reservation: Reservation, roomName: string) 
     `Guest Name        : ${reservation.guestName}`,
     `Phone             : ${reservation.guestPhone}`,
     `Status            : ${reservation.status} (${reservation.paymentStatus})`,
-    `Verification      : ${reservation.otpVerified ? `${reservation.otpChannel} OTP Verified` : 'Pending OTP'}`,
     '',
     'STAY DETAILS',
     '------------------------------------------------',

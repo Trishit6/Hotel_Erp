@@ -78,7 +78,7 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
                 setHoveredIdx(null);
               }}
               aria-pressed={range === '7d'}
-              className={`px-2 py-0.5 rounded-sm font-label text-label-sm transition-colors whitespace-nowrap ${
+              className={`min-h-[34px] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-sm font-label text-label-sm transition-colors whitespace-nowrap ${
                 range === '7d'
                   ? 'bg-light-surface-container-lowest text-light-on-surface shadow-2xs'
                   : 'text-light-on-surface-variant hover:text-light-on-surface'
@@ -93,7 +93,7 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
                 setHoveredIdx(null);
               }}
               aria-pressed={range === '14d'}
-              className={`px-2 py-0.5 rounded-sm font-label text-label-sm transition-colors whitespace-nowrap ${
+              className={`min-h-[34px] sm:min-h-0 px-3 sm:px-2 py-1 sm:py-0.5 rounded-sm font-label text-label-sm transition-colors whitespace-nowrap ${
                 range === '14d'
                   ? 'bg-light-surface-container-lowest text-light-on-surface shadow-2xs'
                   : 'text-light-on-surface-variant hover:text-light-on-surface'
@@ -112,7 +112,9 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
             className="w-full h-52 overflow-visible"
             role="img"
             aria-label={`${range === '7d' ? '7-day' : '14-day'} occupancy and revenue chart`}
-            onMouseLeave={() => setHoveredIdx(null)}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') setHoveredIdx(null);
+            }}
           >
             {[
               { y: 20, label: '100%' },
@@ -191,7 +193,9 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
                     tabIndex={0}
                     role="button"
                     aria-label={`${point.label}: ${point.occupancyPct}% occupancy, ₹${point.revenueK.toFixed(1)}k revenue, ₹${point.adr} ADR`}
-                    onMouseEnter={() => setHoveredIdx(idx)}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'mouse') setHoveredIdx(idx);
+                    }}
                     onClick={() => setHoveredIdx((prev) => (prev === idx ? null : idx))}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {

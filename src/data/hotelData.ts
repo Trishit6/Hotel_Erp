@@ -86,7 +86,7 @@ export const TESTIMONIALS = [
   {
     id: 't1',
     quote:
-      '"Check-in took less than two minutes with WhatsApp OTP verification, and our airport sedan was waiting outside Terminal 2."',
+      '"Check-in took less than two minutes with digital confirmation, and our airport sedan was waiting outside Terminal 2."',
     author: 'Elena Rostova',
     suite: 'Deluxe King Suite',
   },
@@ -226,9 +226,6 @@ export const INITIAL_HOTEL_STATE: HotelState = {
     phone: '+1 (415) 555-0148',
     membershipTier: 'Returning Guest · Gold',
     staysCount: 6,
-    otpVerified: true,
-    otpChannel: 'WhatsApp',
-    lastVerifiedCode: '482910',
   },
   reservations: [
     {
@@ -250,8 +247,6 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       paymentStatus: 'Paid',
       paymentMethod: 'Corporate / Personal Card (•••• 4821)',
       paidAt: 'Dec 17, 2026',
-      otpVerified: true,
-      otpChannel: 'WhatsApp',
       wifiCode: 'GRAND-402',
       createdAt: '2026-11-22',
     },
@@ -271,8 +266,6 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       discount: 50,
       status: 'Confirmed',
       paymentStatus: 'Pending',
-      otpVerified: true,
-      otpChannel: 'WhatsApp',
       createdAt: '2026-12-08',
     },
     {
@@ -294,8 +287,6 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       paymentStatus: 'Paid',
       paymentMethod: 'Corporate / Personal Card (•••• 4821)',
       paidAt: 'Oct 06, 2026',
-      otpVerified: true,
-      otpChannel: 'SMS',
       createdAt: '2026-09-14',
     },
     // Additional guest records surfaced in the Admin Panel for realistic front desk ops
@@ -318,8 +309,6 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       paymentStatus: 'Paid',
       paymentMethod: 'Instant Bank Transfer',
       paidAt: 'Dec 16, 2026',
-      otpVerified: true,
-      otpChannel: 'SMS',
       createdAt: '2026-11-30',
     },
     {
@@ -339,8 +328,6 @@ export const INITIAL_HOTEL_STATE: HotelState = {
       discount: 0,
       status: 'Confirmed',
       paymentStatus: 'Pending',
-      otpVerified: true,
-      otpChannel: 'WhatsApp',
       createdAt: '2026-12-10',
     },
   ],
@@ -424,7 +411,7 @@ export const POLICY_CONTENT = {
     sections: [
       {
         heading: 'Check-in & Check-out',
-        body: 'Standard check-in begins at 3:00 PM and check-out is at 12:00 PM. Guests verified via SMS or WhatsApp OTP receive express keycard release upon arrival.',
+        body: 'Standard check-in begins at 3:00 PM and check-out is at 12:00 PM. Confirmed guests receive express keycard release upon arrival.',
       },
       {
         heading: 'Cancellation & Changes',
@@ -442,7 +429,7 @@ export const POLICY_CONTENT = {
     sections: [
       {
         heading: 'Reservation & Contact Data',
-        body: 'We collect only the guest details required to confirm your reservation, deliver SMS or WhatsApp OTP verification notices, and issue itemized receipts.',
+        body: 'We collect only the guest details required to confirm your reservation, send stay updates, and issue itemized receipts.',
       },
       {
         heading: 'Local Browser Storage',

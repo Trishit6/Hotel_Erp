@@ -80,9 +80,28 @@
   --spacing-section: 48px;
   --spacing-page-margin: 24px;
 
+  /* Guest Boutique Luxury Palette */
+  --color-guest-bg: #F7F5F0;
+  --color-guest-surface: #FCFBF9;
+  --color-guest-sand: #EFECE6;
+  --color-guest-border: #E8E3DA;
+  --color-guest-forest: #1F3D30;
+  --color-guest-forest-hover: #172F25;
+  --color-guest-forest-tint: #E9EFEA;
+  --color-guest-brass: #B8925A;
+  --color-guest-brass-tint: #F4EFE5;
+  --color-guest-terracotta: #D98A3C;
+  --color-guest-terracotta-tint: #FAF0E4;
+  --color-guest-terracotta-ink: #8C4E14;
+  --color-guest-ink: #1C1B19;
+  --color-guest-ink-muted: #5C5852;
+  --color-guest-ink-subtle: #78736A;
+
   /* Typography Families */
   --font-display: "Cormorant", Georgia, serif;
   --font-headline: "Cormorant", Georgia, serif;
+  --font-editorial: "Cormorant Garamond", Georgia, serif;
+  --font-human: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-title: "Lato", system-ui, -apple-system, sans-serif;
   --font-body: "Lato", system-ui, -apple-system, sans-serif;
   --font-label: "Lato", system-ui, -apple-system, sans-serif;
@@ -235,7 +254,7 @@
 
 @media (max-width: 639px) {
   .animate-drawer-in {
-    animation: surface-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) both;
+    animation: surface-fade-in 200ms cubic-bezier(0.2, 0, 0, 1) backwards;
   }
 }
 
@@ -261,12 +280,171 @@
   }
 }
 
+@keyframes hero-ken-burns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.09) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+@keyframes hero-progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .animate-surface-in {
-  animation: surface-fade-in 180ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: surface-fade-in 180ms cubic-bezier(0.2, 0, 0, 1) backwards;
 }
 
 .animate-drawer-in {
-  animation: drawer-slide-in 200ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: drawer-slide-in 200ms cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+/* Guest Portal Active Tab Underline */
+@keyframes nav-indicator-in {
+  from {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.guest-nav-indicator {
+  transform-origin: center center;
+  animation: nav-indicator-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-nav-indicator {
+    animation: none;
+  }
+}
+
+/* Subtle online beacon for 24/7 Concierge */
+@keyframes concierge-pulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+.concierge-dot-pulse {
+  animation: concierge-pulse 2.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concierge-dot-pulse {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Guest Layout Architectural 3D Motion System */
+.tilt-3d-outer {
+  transform-style: preserve-3d;
+}
+
+.tilt-3d-inner {
+  transform-style: preserve-3d;
+  transform: perspective(1100px) rotateX(0deg) rotateY(0deg) translateZ(0px);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.reveal-3d {
+  opacity: 0;
+  transform-origin: center bottom;
+  transition:
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-3d[data-reveal-variant='tilt-up'] {
+  transform: perspective(1100px) translate3d(0, 26px, -24px) rotateX(7deg);
+}
+
+.reveal-3d[data-reveal-variant='swing-left'] {
+  transform-origin: left center;
+  transform: perspective(1200px) translate3d(-24px, 10px, -28px) rotateY(9deg);
+}
+
+.reveal-3d[data-reveal-variant='swing-right'] {
+  transform-origin: right center;
+  transform: perspective(1200px) translate3d(24px, 10px, -28px) rotateY(-9deg);
+}
+
+.reveal-3d[data-reveal-variant='depth'] {
+  transform: perspective(1200px) translate3d(0, 16px, -40px) scale(0.975);
+}
+
+.reveal-3d[data-reveal-visible='true'] {
+  opacity: 1;
+  transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+}
+
+.hero-3d-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 45%;
+  transform-style: preserve-3d;
+}
+
+.hero-3d-slide {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transition:
+    transform 780ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-3d-ken-burns {
+  animation: hero-ken-burns 6500ms cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}
+
+.hero-3d-progress {
+  transform-origin: left center;
+  animation: hero-progress-fill var(--slide-duration, 5200ms) linear forwards;
+}
+
+.hero-3d-progress[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+.hero-3d-ken-burns[data-paused='true'] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-3d,
+  .reveal-3d[data-reveal-variant] {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .tilt-3d-inner {
+    transform: none !important;
+    will-change: auto;
+  }
+  .hero-3d-ken-burns {
+    animation: none !important;
+    transform: none !important;
+  }
+  .hero-3d-progress {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

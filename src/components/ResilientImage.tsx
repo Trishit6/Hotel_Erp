@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Building2 } from 'lucide-react';
 
 interface ResilientImageProps {
@@ -7,6 +7,8 @@ interface ResilientImageProps {
   className?: string;
   fallbackLabel?: string;
   loading?: 'eager' | 'lazy';
+  style?: CSSProperties;
+  'data-paused'?: string;
 }
 
 export function ResilientImage({
@@ -15,6 +17,8 @@ export function ResilientImage({
   className = '',
   fallbackLabel,
   loading = 'eager',
+  style,
+  'data-paused': dataPaused,
 }: ResilientImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -40,6 +44,8 @@ export function ResilientImage({
       loading={loading}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
+      style={style}
+      data-paused={dataPaused}
       className={className}
     />
   );

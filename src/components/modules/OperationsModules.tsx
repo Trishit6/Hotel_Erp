@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, CheckCircle2, CreditCard, Plus, X } from 'lucide-react';
 import type {
   HousekeepingTask,
@@ -258,16 +259,24 @@ export function HousekeepingModule({
         </table>
       </div>
 
-      {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+      {showNew && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowNew(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
+          >
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Assign Housekeeping Task</h3>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowNew(false)}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
+                className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -322,24 +331,25 @@ export function HousekeepingModule({
                   <option value="Urgent">Urgent</option>
                 </select>
               </label>
-              <div className="sm:col-span-2 flex justify-end gap-gutter-sm pt-2">
+              <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-2">
                 <button
                   type="button"
                   onClick={() => setShowNew(false)}
-                  className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
                 >
                   Assign
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -413,7 +423,7 @@ export function BillingModule({ invoices, onBack, onSelectInvoice, onRecordPayme
             key={st}
             type="button"
             onClick={() => setFilter(st)}
-            className={`px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
+            className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
               filter === st
                 ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                 : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant'
@@ -703,16 +713,24 @@ export function StaffModule({ staff, onBack, onAdd, onUpdateStatus }: StaffModul
         </table>
       </div>
 
-      {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+      {showAdd && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowAdd(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
+          >
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Add Staff Member</h3>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowAdd(false)}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
+                className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -767,24 +785,25 @@ export function StaffModule({ staff, onBack, onAdd, onUpdateStatus }: StaffModul
                   className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md"
                 />
               </label>
-              <div className="sm:col-span-2 flex justify-end gap-gutter-sm pt-2">
+              <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAdd(false)}
-                  className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
                 >
                   Add Member
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
@@ -875,7 +894,7 @@ export function InventoryModule({ items, onBack, onAdjust, onAdd }: InventoryMod
             key={c}
             type="button"
             onClick={() => setCat(c)}
-            className={`px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
+            className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
               cat === c
                 ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                 : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant'
@@ -1011,16 +1030,24 @@ export function InventoryModule({ items, onBack, onAdjust, onAdd }: InventoryMod
         </table>
       </div>
 
-      {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
+      {showAdd && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowAdd(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
+          >
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Add Inventory SKU</h3>
               <button
                 type="button"
                 aria-label="Close"
                 onClick={() => setShowAdd(false)}
-                className="w-8 h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
+                className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm hover:bg-light-surface-container-low"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1094,24 +1121,25 @@ export function InventoryModule({ items, onBack, onAdjust, onAdd }: InventoryMod
                   className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md"
                 />
               </label>
-              <div className="sm:col-span-2 flex justify-end gap-gutter-sm pt-2">
+              <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAdd(false)}
-                  className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
+                  className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md"
                 >
                   Add SKU
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

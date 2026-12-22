@@ -76,7 +76,7 @@ export function BookingModal({
       return;
     }
     if (guestPhone.replace(/\D/g, '').length < 7) {
-      setError('Please enter a valid phone number for SMS or WhatsApp OTP.');
+      setError('Please enter a valid contact phone number.');
       return;
     }
     if (checkOut <= checkIn) {
@@ -213,7 +213,7 @@ export function BookingModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
             <label className="flex flex-col gap-1">
               <span className="font-label text-label-md text-light-on-surface">
-                Phone for SMS / WhatsApp OTP
+                Phone Number
               </span>
               <input
                 type="tel"
@@ -290,7 +290,7 @@ export function BookingModal({
               type="submit"
               className="w-full sm:w-auto min-h-[44px] px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
             >
-              {mode === 'walkin' ? 'Create Reservation' : 'Continue to OTP & Payment'}
+              {mode === 'walkin' ? 'Create Reservation' : 'Continue to Payment'}
             </button>
           </div>
         </form>

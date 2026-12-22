@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, CheckCircle2, List, LogIn, LogOut, Plus, Search } from 'lucide-react';
+import { CalendarDays, List, LogIn, LogOut, Plus, Search } from 'lucide-react';
 import type { Booking, BookingStatus, Room } from '../../types/erp';
 import { formatCurrency, formatShortDateRange } from '../../utils/format';
 import { StatusBadge } from '../StatusBadge';
@@ -17,7 +17,6 @@ const STATUS_OPTIONS: ('All' | BookingStatus)[] = [
   'All',
   'Checked In',
   'Confirmed',
-  'Pending OTP',
   'Checked Out',
   'Cancelled',
 ];
@@ -198,16 +197,6 @@ export function ReservationsModule({
                       {formatShortDateRange(b.checkIn, b.checkOut)} · {b.nights}n
                     </span>
                     <div onClick={(e) => e.stopPropagation()}>
-                      {b.status === 'Pending OTP' && (
-                        <button
-                          type="button"
-                          onClick={() => onUpdateStatus(b.id, 'Confirmed')}
-                          className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-success-container text-light-on-success-container font-label text-label-sm"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          Verify OTP
-                        </button>
-                      )}
                       {b.status === 'Confirmed' && (
                         <button
                           type="button"
@@ -302,16 +291,6 @@ export function ReservationsModule({
                         className="px-gutter-md py-3 text-right whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        {b.status === 'Pending OTP' && (
-                          <button
-                            type="button"
-                            onClick={() => onUpdateStatus(b.id, 'Confirmed')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-success-container text-light-on-success-container font-label text-label-sm hover:opacity-90"
-                          >
-                            <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                            Verify OTP
-                          </button>
-                        )}
                         {b.status === 'Confirmed' && (
                           <button
                             type="button"
@@ -396,9 +375,7 @@ export function ReservationsModule({
                       const bgClass =
                         booking?.status === 'Checked In'
                           ? 'bg-light-info-container text-light-on-info-container border-light-info/30'
-                          : booking?.status === 'Pending OTP'
-                            ? 'bg-light-warning-container text-light-on-warning-container border-light-warning/30'
-                            : 'bg-light-success-container text-light-on-success-container border-light-success/30';
+                          : 'bg-light-success-container text-light-on-success-container border-light-success/30';
 
                       return (
                         <td

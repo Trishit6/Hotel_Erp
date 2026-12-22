@@ -380,7 +380,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
                   onFocus={() => setSearchFocused(true)}
                   placeholder="Search bookings, rooms…"
                   aria-label="Global search"
-                  className="w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest pl-9 pr-3 py-1.5 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant/70"
+                  className="w-full min-h-[40px] sm:min-h-0 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest pl-9 pr-3 py-1.5 text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant/70"
                 />
               </div>
 
@@ -663,7 +663,6 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
                 onBack={() => selectModule('overview')}
                 onSelectGuest={openGuestDrawer}
                 onAddGuest={store.addGuest}
-                onVerifyOtp={(id) => store.verifyGuestOtp(id)}
               />
             )}
 

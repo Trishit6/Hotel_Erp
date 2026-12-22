@@ -30,7 +30,7 @@ import type {
 } from '../types/erp';
 import { diffNights, formatCurrency, formatCurrentTime } from '../utils/format';
 
-const STORAGE_KEY = 'grandview_erp_state_v1';
+const STORAGE_KEY = 'grandview_erp_state_v2';
 const SEED_SNAPSHOT = createInitialState();
 
 function loadInitialState(): ErpState {
@@ -108,7 +108,6 @@ export interface CreateBookingInput {
   paymentStatus: PaymentStatus;
   source?: Booking['source'];
   notes?: string;
-  requireOtp?: boolean;
 }
 
 export function useErpStore() {
@@ -187,14 +186,14 @@ export function useErpStore() {
       list.filter((b) => st.includes(b.status)).length;
 
     const pendingBkDelta =
-      countBookings(scoped.bookings, ['Pending OTP']) - countBookings(seedBookings, ['Pending OTP']);
+      scoped.bookings.filter((b) => b.paymentStatus === 'Pending Payment' && b.status !== 'Cancelled').length -
+      seedBookings.filter((b) => b.paymentStatus === 'Pending Payment' && b.status !== 'Cancelled').length;
     const checkedInDelta =
       countBookings(scoped.bookings, ['Checked In']) - countBookings(seedBookings, ['Checked In']);
     const checkedOutDelta =
       countBookings(scoped.bookings, ['Checked Out']) - countBookings(seedBookings, ['Checked Out']);
     const upcomingDelta =
-      countBookings(scoped.bookings, ['Confirmed', 'Pending OTP']) -
-      countBookings(seedBookings, ['Confirmed', 'Pending OTP']);
+      countBookings(scoped.bookings, ['Confirmed']) - countBookings(seedBookings, ['Confirmed']);
 
     const paidSum = (list: Invoice[]) => list.reduce((sum, inv) => sum + inv.paidAmount, 0);
     const pendingSum = (list: Invoice[]) =>
@@ -233,7 +232,7 @@ export function useErpStore() {
       const propertyId = state.activeProperty;
       const nextNum = state.bookingCounter;
       const ref = `RES-2026-${String(nextNum).padStart(4, '0')}`;
-      const status: BookingStatus = input.requireOtp ? 'Pending OTP' : 'Confirmed';
+      const status: BookingStatus = 'Confirmed';
       const paidAmount =
         input.paymentStatus === 'Paid in Full'
           ? amount
@@ -287,7 +286,6 @@ export function useErpStore() {
                 name: newBooking.guestName,
                 phone: newBooking.guestPhone,
                 email: newBooking.guestEmail,
-                otpStatus: input.requireOtp ? 'Pending' : 'SMS Verified',
                 stays: 1,
                 lifetimeSpend: amount,
                 tier: 'Standard',
@@ -342,10 +340,8 @@ export function useErpStore() {
             propertyId,
             'Reservations',
             'reservations',
-            input.requireOtp
-              ? `${ref} (${newBooking.guestName}) submitted from Public Site — awaiting OTP`
-              : `${ref} created for ${newBooking.guestName} (Room ${newBooking.roomNumber})`,
-            input.requireOtp ? 'Warning' : 'Success',
+            `${ref} created for ${newBooking.guestName} (Room ${newBooking.roomNumber})`,
+            'Success',
           ),
           auditLogs: appendAudit(
             prev.auditLogs,
@@ -378,16 +374,7 @@ export function useErpStore() {
 
         let updatedRooms = prev.rooms;
         let updatedHk = prev.housekeepingTasks;
-        let updatedGuests = prev.guests;
         let updatedNotifications = prev.notifications;
-
-        if (target.status === 'Pending OTP' && nextStatus === 'Confirmed') {
-          updatedGuests = prev.guests.map((g) =>
-            g.propertyId === p && g.name === target.guestName && g.otpStatus === 'Pending'
-              ? { ...g, otpStatus: 'SMS Verified' }
-              : g,
-          );
-        }
 
         if (nextStatus === 'Checked In') {
           updatedRooms = prev.rooms.map((r) =>
@@ -450,7 +437,6 @@ export function useErpStore() {
           bookings: updatedBookings,
           rooms: updatedRooms,
           housekeepingTasks: updatedHk,
-          guests: updatedGuests,
           notifications: updatedNotifications,
           auditLogs: appendAudit(
             prev.auditLogs,
@@ -502,7 +488,6 @@ export function useErpStore() {
             name: input.name.trim(),
             phone: input.phone.trim(),
             email: input.email.trim(),
-            otpStatus: 'Pending',
             stays: 0,
             lifetimeSpend: 0,
             tier: input.tier,
@@ -516,22 +501,6 @@ export function useErpStore() {
       pushToast(`Guest profile added for ${input.name.trim()}.`, 'success');
     },
     [pushToast, state.activeProperty],
-  );
-
-  const verifyGuestOtp = useCallback(
-    (guestId: string, channel: 'SMS Verified' | 'WhatsApp Verified' = 'SMS Verified') => {
-      setState((prev) => {
-        const target = prev.guests.find((g) => g.id === guestId);
-        if (!target) return prev;
-        return {
-          ...prev,
-          guests: prev.guests.map((g) => (g.id === guestId ? { ...g, otpStatus: channel } : g)),
-          auditLogs: appendAudit(prev.auditLogs, target.propertyId, 'CRM', `Marked ${channel}`, target.name),
-        };
-      });
-      pushToast('Guest OTP verified.', 'success');
-    },
-    [pushToast],
   );
 
   const createFnbOrder = useCallback(
@@ -945,7 +914,6 @@ export function useErpStore() {
     updateBookingStatus,
     updateRoom,
     addGuest,
-    verifyGuestOtp,
     createFnbOrder,
     updateFnbOrderStatus,
     toggleMenuItemAvailability,

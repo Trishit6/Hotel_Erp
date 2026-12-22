@@ -120,7 +120,7 @@ export function ManualBookingModal({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-label text-label-md text-light-on-surface">Phone Number (SMS/WhatsApp OTP)</span>
+            <span className="font-label text-label-md text-light-on-surface">Phone Number</span>
             <input
               type="tel"
               required
