@@ -256,7 +256,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
 
       <nav
         aria-label="Admin Panel Navigation"
-        className="flex-1 p-gutter-sm flex flex-col gap-0.5 overflow-y-auto"
+        className="flex-1 p-gutter-sm flex flex-col gap-0.5 overflow-y-auto scrollbar-none no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = MODULE_ICONS[item.id];
@@ -292,7 +292,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
         })}
       </nav>
 
-      <div className="border-t border-light-outline-variant p-gutter-sm pb-[max(0.5rem,env(safe-area-inset-bottom))] flex flex-col gap-1 shrink-0">
+      <div className="mt-auto border-t border-light-outline-variant p-gutter-sm pb-[max(0.5rem,env(safe-area-inset-bottom))] flex flex-col gap-1 shrink-0">
         <button
           type="button"
           onClick={onOpenHome}

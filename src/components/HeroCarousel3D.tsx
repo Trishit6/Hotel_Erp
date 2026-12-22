@@ -260,7 +260,7 @@ export function HeroCarousel3D() {
 
               {/* Storytelling slide caption */}
               <div
-                className={`absolute inset-x-0 bottom-14 sm:bottom-[5rem] lg:bottom-[6.25rem] px-5 sm:px-8 transition-opacity duration-500 ${
+                className={`absolute inset-x-0 bottom-[3.6rem] sm:bottom-16 lg:bottom-[4.75rem] px-5 sm:px-8 transition-opacity duration-500 ${
                   isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
               >
@@ -268,10 +268,10 @@ export function HeroCarousel3D() {
                   href={slide.href}
                   className="group inline-flex flex-col gap-1 max-w-xl focus-visible:outline-white rounded text-white"
                 >
-                  <span className="font-editorial text-[24px] sm:text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] drop-shadow-sm group-hover:underline decoration-guest-brass/80 underline-offset-4">
+                  <span className="font-editorial text-[23px] sm:text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] drop-shadow-sm group-hover:underline decoration-guest-brass/80 underline-offset-4">
                     {slide.title}
                   </span>
-                  <span className="font-human text-[13px] sm:text-[15px] leading-relaxed text-white/90 line-clamp-2 sm:line-clamp-none">
+                  <span className="font-human text-[12.5px] sm:text-[15px] leading-relaxed text-white/90 line-clamp-2 sm:line-clamp-none">
                     {slide.caption}
                   </span>
                 </a>
@@ -285,7 +285,7 @@ export function HeroCarousel3D() {
           type="button"
           onClick={goPrev}
           aria-label="Previous slide"
-          className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-white/25 bg-black/28 backdrop-blur-md text-white hover:bg-black/48 active:scale-95 transition-all inline-flex items-center justify-center"
+          className="absolute left-3 sm:left-5 top-[36%] sm:top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-black/28 backdrop-blur-md text-white hover:bg-black/48 active:scale-95 transition-all inline-flex items-center justify-center"
         >
           <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -294,13 +294,13 @@ export function HeroCarousel3D() {
           type="button"
           onClick={goNext}
           aria-label="Next slide"
-          className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full border border-white/25 bg-black/28 backdrop-blur-md text-white hover:bg-black/48 active:scale-95 transition-all inline-flex items-center justify-center"
+          className="absolute right-3 sm:right-5 top-[36%] sm:top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-black/28 backdrop-blur-md text-white hover:bg-black/48 active:scale-95 transition-all inline-flex items-center justify-center"
         >
           <ChevronRight className="w-5 h-5" aria-hidden="true" />
         </button>
 
         {/* Bottom Progress Indicators + Unified Glassmorphic Counter/Toggle Pill */}
-        <div className="absolute inset-x-0 bottom-3.5 sm:bottom-5 lg:bottom-[3.25rem] z-30 px-5 sm:px-8 flex items-center justify-between gap-4">
+        <div className="absolute inset-x-0 bottom-3.5 sm:bottom-5 lg:bottom-6 z-30 px-5 sm:px-8 flex items-center justify-between gap-4">
           <div
             className="flex items-center gap-1.5 flex-1 max-w-[240px] sm:max-w-xs"
             role="tablist"

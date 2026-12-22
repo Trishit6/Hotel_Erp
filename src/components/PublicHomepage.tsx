@@ -1,29 +1,27 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   BedDouble,
   Car,
   ConciergeBell,
   KeyRound,
+  Mail,
   Menu,
-  MessageCircle,
-  Search,
   ShieldCheck,
   Star,
-  Utensils,
   X,
 } from 'lucide-react';
 import {
-  GUEST_OPTIONS,
   HOTEL_IMAGES,
   ROOM_CATEGORIES,
   TESTIMONIALS,
   TOTAL_HOTEL_ROOMS,
 } from '../data/hotelData';
 import { PolicyType, RoomCategoryId, SearchCriteria, ServiceModalType } from '../types';
-import { calculateNights, formatCurrency, formatDateRange, parseGuestCount } from '../utils/format';
-import { ConciergeDrawer } from './ConciergeDrawer';
+import { formatCurrency } from '../utils/format';
+import { AdminInquiryDrawer, type AdminRequestType } from './AdminInquiryDrawer';
 import { GrandviewCrest } from './GuestBrand';
+import { GuestLoginModal } from './GuestLoginModal';
 import { HeroCarousel3D } from './HeroCarousel3D';
 import { Reveal3D, Tilt3DCard } from './Motion3D';
 import { ResilientImage } from './ResilientImage';
@@ -39,17 +37,15 @@ interface PublicHomepageProps {
 }
 
 export function PublicHomepage({
-  searchCriteria,
-  onUpdateSearch,
-  availabilityByCategory,
-  onOpenBooking,
   onOpenPortal,
   onOpenErp,
   onOpenPolicy,
 }: PublicHomepageProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [conciergeOpen, setConciergeOpen] = useState(false);
-  const [searchError, setSearchError] = useState('');
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [inquiryType, setInquiryType] = useState<AdminRequestType>('Stay Inquiry');
+  const [inquiryMessage, setInquiryMessage] = useState('');
+  const [loginOpen, setLoginOpen] = useState(false);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -65,52 +61,19 @@ export function PublicHomepage({
     };
   }, [mobileMenuOpen]);
 
-  const matchingRooms = useMemo(() => {
-    if (!searchCriteria.searched) return ROOM_CATEGORIES;
-    return ROOM_CATEGORIES.filter((room) => {
-      const matchesCategory =
-        searchCriteria.categoryFilter === 'All Categories' ||
-        room.id === searchCriteria.categoryFilter;
-      const matchesGuests = room.maxGuests >= searchCriteria.guestCount;
-      return matchesCategory && matchesGuests;
-    });
-  }, [searchCriteria]);
-
-  const matchingAvailableTotal = useMemo(
-    () => matchingRooms.reduce((sum, room) => sum + availabilityByCategory[room.id], 0),
-    [matchingRooms, availabilityByCategory]
-  );
-
-  const nights = calculateNights(searchCriteria.checkIn, searchCriteria.checkOut);
-  const isFiltered =
-    searchCriteria.searched &&
-    (searchCriteria.categoryFilter !== 'All Categories' || searchCriteria.guestCount > 3);
-
-  const handleSearchSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    if (searchCriteria.checkOut <= searchCriteria.checkIn) {
-      setSearchError('Check-out date must be after the check-in date.');
-      return;
-    }
-    setSearchError('');
-    onUpdateSearch({ ...searchCriteria, searched: true });
+  const openAdminInquiry = (type: AdminRequestType = 'Stay Inquiry', message = '') => {
+    setInquiryType(type);
+    setInquiryMessage(message);
+    setInquiryOpen(true);
   };
 
-  const resetSearchFilter = () => {
-    setSearchError('');
-    onUpdateSearch({
-      ...searchCriteria,
-      categoryFilter: 'All Categories',
-      guestsLabel: '2 Adults · 0 Children',
-      guestCount: 2,
-      searched: false,
-    });
-  };
-
-  const handleQuickBook = () => {
-    const firstAvailable =
-      ROOM_CATEGORIES.find((r) => availabilityByCategory[r.id] > 0) ?? ROOM_CATEGORIES[0];
-    onOpenBooking(firstAvailable.id);
+  const scrollToSuites = () => {
+    const target = document.getElementById('rooms');
+    if (!target) return;
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
   };
 
   const navLinks = [
@@ -123,27 +86,22 @@ export function PublicHomepage({
 
   return (
     <div className="min-h-screen flex flex-col bg-guest-bg text-guest-ink font-human">
-      {/* Sticky Translucent Warm Header (76px) */}
+      {/* Sticky Translucent Warm Header (76px) — Three Clean Zones */}
       <header className="sticky top-0 z-40 h-[76px] border-b border-guest-border bg-guest-bg/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-4">
-          {/* Left Zone: Brand Emblem & Wordmark */}
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-2 sm:gap-4">
+          {/* Left Zone: Logo Icon + Single-Line Wordmark */}
           <a
             href="#top"
-            className="flex items-center gap-2.5 sm:gap-3 min-w-0 rounded-lg focus-visible:outline-guest-forest"
+            className="flex items-center gap-2 sm:gap-3 min-w-0 rounded-lg focus-visible:outline-guest-forest"
           >
             <GrandviewCrest className="w-8 h-8 sm:w-9 sm:h-9" />
-            <div className="flex flex-col leading-none min-w-0">
-              <span className="font-editorial text-[20px] sm:text-[22px] font-semibold tracking-[-0.02em] text-guest-ink truncate">
-                <span className="sm:hidden">Grandview</span>
-                <span className="hidden sm:inline">Grandview Hotel &amp; Suites</span>
-              </span>
-              <span className="hidden sm:block text-[10px] font-semibold uppercase tracking-[0.22em] text-guest-ink-subtle mt-1">
-                Harbor District
-              </span>
-            </div>
+            <span className="font-editorial text-[19px] sm:text-[22px] font-semibold tracking-[-0.02em] text-guest-ink whitespace-nowrap truncate">
+              <span className="sm:hidden">Grandview</span>
+              <span className="hidden sm:inline">Grandview Hotel &amp; Suites</span>
+            </span>
           </a>
 
-          {/* Center Zone: Streamlined Guest Navigation */}
+          {/* Center Zone: Read-Only Anchor Links */}
           <nav
             aria-label="Primary site navigation"
             className="hidden lg:flex items-center gap-7"
@@ -159,23 +117,24 @@ export function PublicHomepage({
             ))}
           </nav>
 
-          {/* Right Zone: Guest-Focused Actions (No Admin Panel in public navbar) */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Right Zone: Subtle Guest Login Link + Single Primary Contact Admin Pill */}
+          <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
             <button
               type="button"
-              onClick={() => onOpenPortal()}
-              className="hidden md:inline-flex items-center gap-2 h-10 px-4 rounded-full border border-guest-border bg-guest-surface/80 text-[13px] font-medium text-guest-ink hover:bg-guest-sand hover:border-guest-brass/50 transition-colors whitespace-nowrap shrink-0"
+              onClick={() => setLoginOpen(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 py-1.5 text-[13px] font-medium text-guest-ink-muted hover:text-guest-ink transition-colors whitespace-nowrap shrink-0"
             >
               <KeyRound className="w-3.5 h-3.5 text-guest-brass" aria-hidden="true" />
-              <span>Guest Portal</span>
+              <span>Guest Login</span>
             </button>
 
             <button
               type="button"
-              onClick={handleQuickBook}
-              className="inline-flex items-center justify-center h-10 px-4 sm:px-5 rounded-full bg-guest-forest text-guest-bg text-[13px] font-semibold hover:bg-guest-forest-hover active:scale-[0.98] transition-all whitespace-nowrap shrink-0 shadow-sm"
+              onClick={() => openAdminInquiry('Stay Inquiry')}
+              className="inline-flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-full bg-guest-forest text-guest-bg text-[12px] sm:text-[13px] font-semibold hover:bg-guest-forest-hover transition-colors whitespace-nowrap shrink-0 shadow-sm"
             >
-              <span>Book a Stay</span>
+              <Mail className="hidden min-[360px]:block w-3.5 h-3.5" aria-hidden="true" />
+              <span>Contact Admin</span>
             </button>
 
             <button
@@ -183,7 +142,7 @@ export function PublicHomepage({
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-guest-border bg-guest-surface text-guest-ink hover:bg-guest-sand transition-colors shrink-0"
+              className="lg:hidden inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-guest-border bg-guest-surface text-guest-ink hover:bg-guest-sand transition-colors shrink-0"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -207,14 +166,9 @@ export function PublicHomepage({
             <div className="h-[76px] px-6 border-b border-guest-border flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <GrandviewCrest className="w-8 h-8" />
-                <div className="leading-none">
-                  <span className="font-editorial text-[20px] font-semibold tracking-[-0.02em] text-guest-ink">
-                    Grandview
-                  </span>
-                  <span className="block text-[9px] font-semibold uppercase tracking-[0.22em] text-guest-ink-subtle mt-0.5">
-                    Harbor District
-                  </span>
-                </div>
+                <span className="font-editorial text-[20px] font-semibold tracking-[-0.02em] text-guest-ink">
+                  Grandview
+                </span>
               </div>
               <button
                 type="button"
@@ -245,33 +199,23 @@ export function PublicHomepage({
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  setConciergeOpen(true);
+                  openAdminInquiry('Stay Inquiry');
                 }}
-                className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full border border-guest-border bg-guest-sand text-[14px] font-medium text-guest-ink hover:bg-guest-border/60 transition-colors"
+                className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold hover:bg-guest-forest-hover transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-guest-forest" aria-hidden="true" />
-                <span>Speak with a Host</span>
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                <span>Contact Admin</span>
               </button>
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenPortal();
+                  setLoginOpen(true);
                 }}
                 className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full border border-guest-border bg-guest-surface text-[14px] font-medium text-guest-ink hover:bg-guest-sand transition-colors"
               >
                 <KeyRound className="w-4 h-4 text-guest-brass" aria-hidden="true" />
-                <span>Guest Portal</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  handleQuickBook();
-                }}
-                className="w-full min-h-[46px] rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold hover:bg-guest-forest-hover transition-colors"
-              >
-                Book a Stay
+                <span>Guest Login</span>
               </button>
             </div>
           </aside>
@@ -279,7 +223,7 @@ export function PublicHomepage({
       )}
 
       <main id="top" className="flex-1">
-        {/* Editorial Hero Section + Showcase Carousel + Floating Concierge Booking Bar */}
+        {/* Editorial Hero Section + Read-Only Showcase Carousel */}
         <section className="bg-guest-bg pt-8 sm:pt-12 pb-14 sm:pb-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end mb-8 sm:mb-10">
@@ -301,183 +245,33 @@ export function PublicHomepage({
                 className="lg:col-span-5 flex flex-col gap-5 lg:pb-1"
               >
                 <p className="text-[15px] sm:text-[16px] leading-[1.65] text-guest-ink-muted text-pretty">
-                  From personalized coastal itineraries to warm towels upon arrival, every detail
-                  is tailored before you step through our doors.
+                  From personalized coastal itineraries to warm towels upon arrival, every stay
+                  and service request is arranged directly by our Admin &amp; Front Desk team.
                 </p>
-                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
-                  <a
-                    href="#rooms"
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold hover:bg-guest-forest-hover transition-colors whitespace-nowrap shadow-sm"
-                  >
-                    <span>Explore Suites</span>
-                  </a>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => setConciergeOpen(true)}
-                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full border border-guest-border bg-guest-surface text-guest-ink text-[14px] font-medium hover:bg-guest-sand hover:border-guest-brass/50 transition-colors whitespace-nowrap"
+                    onClick={() => openAdminInquiry('Stay Inquiry')}
+                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold hover:bg-guest-forest-hover transition-colors whitespace-nowrap shadow-sm"
                   >
-                    <MessageCircle className="w-4 h-4 text-guest-forest" aria-hidden="true" />
-                    <span>Speak with a Host</span>
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    <span>Contact Admin</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => onOpenPortal()}
-                    className="sm:ml-1 inline-flex items-center justify-center min-h-[38px] text-[13px] font-medium text-guest-ink-muted hover:text-guest-forest underline decoration-guest-border underline-offset-4 hover:decoration-guest-forest transition-colors whitespace-nowrap"
+                    onClick={scrollToSuites}
+                    className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full border border-guest-border bg-guest-surface text-guest-ink text-[14px] font-medium hover:bg-guest-sand hover:border-guest-brass/50 transition-colors whitespace-nowrap"
                   >
-                    Find My Reservation
+                    <span>Explore Suites</span>
                   </button>
                 </div>
               </Reveal3D>
             </div>
 
-            {/* Showcase Carousel + Floating Concierge Booking Bar (-32px Overlap) */}
-            <div className="relative">
-              <Reveal3D variant="depth" delayMs={100}>
-                <HeroCarousel3D />
-              </Reveal3D>
-
-              <Reveal3D
-                variant="tilt-up"
-                delayMs={160}
-                className="relative z-40 mt-4 lg:-mt-8 mx-auto max-w-6xl"
-              >
-                <form
-                  onSubmit={handleSearchSubmit}
-                  className="rounded-2xl border border-guest-border bg-guest-surface p-4 sm:p-6 shadow-[0_20px_50px_-18px_rgba(28,27,25,0.16)]"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 lg:gap-0 items-end">
-                    <label className="flex flex-col gap-1.5 min-w-0 lg:pr-5 lg:border-r lg:border-guest-border">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-guest-ink-subtle">
-                        Check-in
-                      </span>
-                      <input
-                        type="date"
-                        value={searchCriteria.checkIn}
-                        min="2026-12-17"
-                        onChange={(e) =>
-                          onUpdateSearch({ ...searchCriteria, checkIn: e.target.value })
-                        }
-                        className="w-full min-w-0 min-h-[42px] rounded-xl border border-guest-border bg-guest-bg px-3 py-2 text-[14px] font-medium text-guest-ink focus:border-guest-forest focus:ring-1 focus:ring-guest-forest focus:outline-none"
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-1.5 min-w-0 lg:px-5 lg:border-r lg:border-guest-border">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-guest-ink-subtle">
-                        Check-out
-                      </span>
-                      <input
-                        type="date"
-                        value={searchCriteria.checkOut}
-                        min={searchCriteria.checkIn}
-                        onChange={(e) =>
-                          onUpdateSearch({ ...searchCriteria, checkOut: e.target.value })
-                        }
-                        className="w-full min-w-0 min-h-[42px] rounded-xl border border-guest-border bg-guest-bg px-3 py-2 text-[14px] font-medium text-guest-ink focus:border-guest-forest focus:ring-1 focus:ring-guest-forest focus:outline-none"
-                      />
-                    </label>
-
-                    <label className="flex flex-col gap-1.5 min-w-0 lg:px-5 lg:border-r lg:border-guest-border">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-guest-ink-subtle">
-                        Guests
-                      </span>
-                      <select
-                        value={searchCriteria.guestsLabel}
-                        onChange={(e) =>
-                          onUpdateSearch({
-                            ...searchCriteria,
-                            guestsLabel: e.target.value,
-                            guestCount: parseGuestCount(e.target.value),
-                          })
-                        }
-                        className="w-full min-w-0 min-h-[42px] rounded-xl border border-guest-border bg-guest-bg px-3 py-2 text-[14px] font-medium text-guest-ink focus:border-guest-forest focus:ring-1 focus:ring-guest-forest focus:outline-none"
-                      >
-                        {GUEST_OPTIONS.map((opt) => (
-                          <option key={opt} value={opt}>
-                            {opt}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <label className="flex flex-col gap-1.5 min-w-0 lg:px-5">
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-guest-ink-subtle">
-                        Room Category
-                      </span>
-                      <select
-                        value={searchCriteria.categoryFilter}
-                        onChange={(e) =>
-                          onUpdateSearch({ ...searchCriteria, categoryFilter: e.target.value })
-                        }
-                        className="w-full min-w-0 min-h-[42px] rounded-xl border border-guest-border bg-guest-bg px-3 py-2 text-[14px] font-medium text-guest-ink focus:border-guest-forest focus:ring-1 focus:ring-guest-forest focus:outline-none"
-                      >
-                        <option value="All Categories">All Categories</option>
-                        {ROOM_CATEGORIES.map((room) => (
-                          <option key={room.id} value={room.id}>
-                            {room.name}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-
-                    <button
-                      type="submit"
-                      className="w-full sm:col-span-2 lg:col-span-1 min-h-[46px] inline-flex items-center justify-center gap-2 px-5 rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold hover:bg-guest-forest-hover active:scale-[0.98] transition-all whitespace-nowrap shadow-sm"
-                    >
-                      <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      <span>Check Availability</span>
-                    </button>
-                  </div>
-
-                  {searchError && (
-                    <div className="mt-4 rounded-xl border border-[#E7C2C2] bg-[#FDECEC] px-4 py-2.5 text-[#6E1919] text-[13px] font-medium">
-                      {searchError}
-                    </div>
-                  )}
-
-                  {searchCriteria.searched && !searchError && (
-                    <div
-                      className={`mt-4 rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px] ${
-                        matchingAvailableTotal > 0
-                          ? 'border-guest-forest/20 bg-guest-forest-tint text-guest-forest'
-                          : 'border-guest-terracotta/30 bg-guest-terracotta-tint text-guest-terracotta-ink'
-                      }`}
-                    >
-                      <span className="tabular-nums font-medium">
-                        {matchingAvailableTotal > 0
-                          ? `${matchingAvailableTotal} ${
-                              matchingAvailableTotal === 1 ? 'suite' : 'suites'
-                            } open for ${formatDateRange(
-                              searchCriteria.checkIn,
-                              searchCriteria.checkOut
-                            )} (${nights} ${
-                              nights === 1 ? 'night' : 'nights'
-                            }). Instant digital confirmation ready.`
-                          : 'No suites match those exact criteria. Reset filters to browse all open categories.'}
-                      </span>
-                      <div className="flex items-center gap-4">
-                        {isFiltered && (
-                          <button
-                            type="button"
-                            onClick={resetSearchFilter}
-                            className="font-semibold underline underline-offset-2 whitespace-nowrap"
-                          >
-                            Reset Filter
-                          </button>
-                        )}
-                        {matchingAvailableTotal > 0 && (
-                          <a
-                            href="#rooms"
-                            className="font-semibold underline underline-offset-2 whitespace-nowrap"
-                          >
-                            View Suites
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </form>
-              </Reveal3D>
-            </div>
+            {/* Clean Editorial Showcase Carousel */}
+            <Reveal3D variant="depth" delayMs={100}>
+              <HeroCarousel3D />
+            </Reveal3D>
           </div>
         </section>
 
@@ -492,11 +286,11 @@ export function PublicHomepage({
                 The Grandview Standard
               </span>
               <h2 className="font-editorial text-[34px] sm:text-[42px] font-semibold leading-[1.08] tracking-[-0.02em] text-guest-ink text-balance">
-                Quiet residential comfort, connected to every service
+                Quiet residential comfort, personally coordinated
               </h2>
               <p className="text-[15px] leading-[1.7] text-guest-ink-muted text-pretty">
-                From advance reservations and seamless digital check-in to seasonal room service
-                and chauffeur dispatch, our hosts attend to every detail with calm precision.
+                Every suite inquiry, private dining experience, and airport transfer is curated by
+                our Front Desk &amp; Admin team so nothing feels automated or rushed.
               </p>
             </Reveal3D>
 
@@ -530,7 +324,7 @@ export function PublicHomepage({
                     24/7 In-Room Dining
                   </h3>
                   <p className="text-[13px] leading-relaxed text-guest-ink-muted mt-1">
-                    Seasonal coastal menu with personal updates from our kitchen hosts.
+                    Seasonal coastal menu coordinated personally by our culinary hosts.
                   </p>
                 </div>
               </Reveal3D>
@@ -561,10 +355,10 @@ export function PublicHomepage({
                 </div>
                 <div>
                   <h3 className="text-[15px] font-semibold text-guest-ink">
-                    Instant Confirmation
+                    Direct Front Desk Care
                   </h3>
                   <p className="text-[13px] leading-relaxed text-guest-ink-muted mt-1">
-                    Effortless digital booking confirmation with itemized receipts.
+                    All stays and portal accounts are confirmed personally by our Admin team.
                   </p>
                 </div>
               </Reveal3D>
@@ -572,10 +366,10 @@ export function PublicHomepage({
           </div>
         </section>
 
-        {/* Room Categories & Luxury Suites */}
+        {/* Read-Only Room Categories & Luxury Suites Showcase */}
         <section
           id="rooms"
-          className="py-16 sm:py-20 bg-guest-sand/55 border-y border-guest-border"
+          className="py-16 sm:py-20 bg-guest-sand/55 border-y border-guest-border scroll-mt-20"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 sm:mb-12">
@@ -587,128 +381,87 @@ export function PublicHomepage({
                   Room Categories &amp; Luxury Suites
                 </h2>
               </div>
-              <div className="flex items-center gap-5">
-                {isFiltered && (
-                  <button
-                    type="button"
-                    onClick={resetSearchFilter}
-                    className="py-1.5 text-[13px] font-medium text-guest-ink-muted hover:text-guest-ink underline underline-offset-4 whitespace-nowrap"
-                  >
-                    Show All Suites
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onOpenPortal()}
-                  className="py-1.5 text-[13px] font-semibold text-guest-forest hover:underline underline-offset-4 whitespace-nowrap"
-                >
-                  Manage Existing Booking
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  openAdminInquiry('Stay Inquiry', 'I would love guidance on choosing the right suite.')
+                }
+                className="self-start sm:self-auto py-1.5 text-[13px] font-semibold text-guest-forest hover:underline underline-offset-4 whitespace-nowrap"
+              >
+                Inquire with Admin
+              </button>
             </div>
 
-            {matchingRooms.length === 0 ? (
-              <div className="rounded-2xl border border-guest-border bg-guest-surface p-10 text-center">
-                <p className="font-editorial text-[28px] font-semibold text-guest-ink mb-2">
-                  No suites match your current filter
-                </p>
-                <p className="text-[14px] text-guest-ink-muted mb-5">
-                  Try selecting a larger suite category or reducing the guest count per room.
-                </p>
-                <button
-                  type="button"
-                  onClick={resetSearchFilter}
-                  className="min-h-[44px] px-6 rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold"
-                >
-                  Reset Search Filters
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 items-stretch">
-                {matchingRooms.map((room, roomIdx) => {
-                  const available = availabilityByCategory[room.id];
-                  const isLow = available > 0 && available <= room.lowStockThreshold;
-                  const isSoldOut = available === 0;
-                  const badgeLabel = isSoldOut
-                    ? 'Sold Out'
-                    : isLow
-                      ? `${available} Remaining`
-                      : `${available} Available`;
-                  const badgeClasses = isSoldOut
-                    ? 'bg-[#FDECEC] text-[#6E1919]'
-                    : isLow
-                      ? 'bg-guest-terracotta-tint text-guest-terracotta-ink'
-                      : 'bg-guest-forest-tint text-guest-forest';
-
-                  return (
-                    <Reveal3D key={room.id} delayMs={roomIdx * 80} className="h-full">
-                      <Tilt3DCard
-                        maxTilt={3.5}
-                        className="h-full"
-                        innerClassName="h-full flex flex-col justify-between rounded-2xl border border-guest-border bg-guest-surface overflow-hidden shadow-sm hover:shadow-[0_24px_48px_-24px_rgba(28,27,25,0.2)] transition-shadow duration-300"
-                      >
-                        <article className="flex flex-col justify-between h-full">
-                          <div>
-                            <div className="overflow-hidden">
-                              <ResilientImage
-                                src={room.image}
-                                alt={`${room.name} interior with ${room.viewLabel.toLowerCase()}`}
-                                fallbackLabel={room.name}
-                                className="w-full h-56 sm:h-64 object-cover transition-transform duration-700 ease-out hover:scale-105"
-                              />
-                            </div>
-                            <div className="p-6">
-                              <header className="mb-2.5">
-                                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                  <span
-                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide ${badgeClasses}`}
-                                  >
-                                    {badgeLabel}
-                                  </span>
-                                  <span className="text-[12px] text-guest-ink-subtle whitespace-nowrap tabular-nums">
-                                    {room.sqm} sqm · Up to {room.maxGuests} Guests
-                                  </span>
-                                </div>
-                                <h3 className="font-editorial text-[26px] font-semibold leading-tight tracking-[-0.02em] text-guest-ink">
-                                  {room.name}
-                                </h3>
-                              </header>
-                              <p className="text-[14px] leading-relaxed text-guest-ink-muted">
-                                {room.description}
-                              </p>
-                            </div>
-                          </div>
-
-                          <footer className="px-6 py-4 border-t border-guest-border flex flex-wrap items-center justify-between gap-3">
-                            <span className="text-[16px] font-semibold text-guest-ink tabular-nums whitespace-nowrap">
-                              {formatCurrency(room.rate)}{' '}
-                              <span className="text-[12px] font-normal text-guest-ink-subtle">
-                                / night
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-7 items-stretch">
+              {ROOM_CATEGORIES.map((room, roomIdx) => (
+                <Reveal3D key={room.id} delayMs={roomIdx * 80} className="h-full">
+                  <Tilt3DCard
+                    maxTilt={3.5}
+                    className="h-full"
+                    innerClassName="h-full flex flex-col justify-between rounded-2xl border border-guest-border bg-guest-surface overflow-hidden shadow-sm hover:shadow-[0_24px_48px_-24px_rgba(28,27,25,0.2)] transition-shadow duration-300"
+                  >
+                    <article className="flex flex-col justify-between h-full">
+                      <div>
+                        <div className="overflow-hidden">
+                          <ResilientImage
+                            src={room.image}
+                            alt={`${room.name} interior with ${room.viewLabel.toLowerCase()}`}
+                            fallbackLabel={room.name}
+                            className="w-full h-56 sm:h-64 object-cover transition-transform duration-700 ease-out hover:scale-105"
+                          />
+                        </div>
+                        <div className="p-6">
+                          <header className="mb-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-guest-forest-tint text-guest-forest">
+                                {room.viewLabel}
                               </span>
-                            </span>
-                            <button
-                              type="button"
-                              disabled={isSoldOut}
-                              onClick={() => onOpenBooking(room.id)}
-                              className="min-h-[42px] px-5 rounded-full bg-guest-forest text-guest-bg hover:bg-guest-forest-hover disabled:opacity-50 text-[13px] font-semibold transition-colors whitespace-nowrap shrink-0"
-                            >
-                              {isSoldOut ? 'Unavailable' : 'Reserve Suite'}
-                            </button>
-                          </footer>
-                        </article>
-                      </Tilt3DCard>
-                    </Reveal3D>
-                  );
-                })}
-              </div>
-            )}
+                              <span className="text-[12px] text-guest-ink-subtle whitespace-nowrap tabular-nums">
+                                {room.sqm} sqm · Up to {room.maxGuests} Guests
+                              </span>
+                            </div>
+                            <h3 className="font-editorial text-[26px] font-semibold leading-tight tracking-[-0.02em] text-guest-ink">
+                              {room.name}
+                            </h3>
+                          </header>
+                          <p className="text-[14px] leading-relaxed text-guest-ink-muted">
+                            {room.description}
+                          </p>
+                        </div>
+                      </div>
+
+                      <footer className="px-6 py-4 border-t border-guest-border flex flex-wrap items-center justify-between gap-3">
+                        <span className="text-[16px] font-semibold text-guest-ink tabular-nums whitespace-nowrap">
+                          From {formatCurrency(room.rate)}{' '}
+                          <span className="text-[12px] font-normal text-guest-ink-subtle">
+                            / night
+                          </span>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openAdminInquiry(
+                              'Stay Inquiry',
+                              `I would like to inquire about the ${room.name}.`
+                            )
+                          }
+                          className="inline-flex items-center min-h-[38px] text-[13px] font-semibold text-guest-forest hover:underline underline-offset-4 whitespace-nowrap shrink-0"
+                        >
+                          Inquire with Admin
+                        </button>
+                      </footer>
+                    </article>
+                  </Tilt3DCard>
+                </Reveal3D>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* Dining & Chauffeur Services */}
+        {/* Read-Only Dining & Chauffeur Showcase */}
         <section className="py-16 sm:py-20 bg-guest-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex flex-col gap-16 sm:gap-20">
-            <div id="dining" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+            <div id="dining" className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center scroll-mt-24">
               <Reveal3D variant="swing-left" className="lg:col-span-6">
                 <Tilt3DCard
                   maxTilt={3.5}
@@ -727,21 +480,25 @@ export function PublicHomepage({
                   Food &amp; Beverage
                 </span>
                 <h2 className="font-editorial text-[34px] sm:text-[42px] font-semibold leading-[1.08] tracking-[-0.02em] text-guest-ink text-balance">
-                  Seasonal Dining &amp; 24/7 Room Service
+                  Seasonal Dining &amp; Private Table Experiences
                 </h2>
                 <p className="text-[15px] leading-[1.7] text-guest-ink-muted text-pretty">
                   Savor coastal breakfast, curated lunches, and evening tasting menus beneath our
-                  sunlit arched windows—or let Chef Marcus deliver warm dishes straight to your
-                  suite.
+                  sunlit arched windows—arranged exclusively through our Admin &amp; Dining desk.
                 </p>
-                <div className="flex flex-wrap gap-3 pt-2">
+                <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => onOpenPortal('dining')}
-                    className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 rounded-full border border-guest-border bg-guest-bg text-guest-ink hover:bg-guest-sand hover:border-guest-brass/50 text-[14px] font-medium transition-colors whitespace-nowrap"
+                    onClick={() =>
+                      openAdminInquiry(
+                        'Private Dining',
+                        'I would like to inquire about seasonal or private dining arrangements.'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 min-h-[40px] text-[14px] font-semibold text-guest-forest hover:underline underline-offset-4 whitespace-nowrap"
                   >
-                    <Utensils className="w-4 h-4 text-guest-forest" aria-hidden="true" />
-                    <span>Order In-Room Dining</span>
+                    <span>Inquire with Admin</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </Reveal3D>
@@ -749,7 +506,7 @@ export function PublicHomepage({
 
             <div
               id="transport"
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center scroll-mt-24"
             >
               <Reveal3D
                 variant="swing-left"
@@ -757,24 +514,29 @@ export function PublicHomepage({
                 className="lg:col-span-6 flex flex-col gap-4 order-2 lg:order-1"
               >
                 <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-guest-brass">
-                  Chauffeur &amp; Transfers
+                  Chauffeur &amp; Spa
                 </span>
                 <h2 className="font-editorial text-[34px] sm:text-[42px] font-semibold leading-[1.08] tracking-[-0.02em] text-guest-ink text-balance">
                   Private Car &amp; Airport Transportation
                 </h2>
                 <p className="text-[15px] leading-[1.7] text-guest-ink-muted text-pretty">
-                  Reserve executive sedans, SUVs, or airport shuttles synchronized with your flight
-                  schedule. Meet your assigned driver by name and view arrival updates right inside
-                  your Guest Portal.
+                  Our Front Desk coordinates executive sedans, SUVs, airport shuttles, and wellness
+                  appointments synchronized with your arrival schedule—tailored personally before
+                  you step off the plane.
                 </p>
-                <div className="flex flex-wrap gap-3 pt-2">
+                <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => onOpenPortal('transport')}
-                    className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-6 rounded-full border border-guest-border bg-guest-bg text-guest-ink hover:bg-guest-sand hover:border-guest-brass/50 text-[14px] font-medium transition-colors whitespace-nowrap"
+                    onClick={() =>
+                      openAdminInquiry(
+                        'Chauffeur Request',
+                        'I would like to request private chauffeur or airport transfer details via the Front Desk.'
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 min-h-[40px] text-[14px] font-semibold text-guest-forest hover:underline underline-offset-4 whitespace-nowrap"
                   >
-                    <Car className="w-4 h-4 text-guest-forest" aria-hidden="true" />
-                    <span>Schedule Airport Transfer</span>
+                    <span>Request via Front Desk</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
               </Reveal3D>
@@ -798,7 +560,7 @@ export function PublicHomepage({
         {/* Guest Perspectives / Gallery Stories */}
         <section
           id="gallery"
-          className="py-16 sm:py-20 bg-guest-bg border-t border-guest-border"
+          className="py-16 sm:py-20 bg-guest-bg border-t border-guest-border scroll-mt-20"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
             <div className="mb-10 sm:mb-12">
@@ -869,13 +631,13 @@ export function PublicHomepage({
             <p className="text-[13px] leading-relaxed text-guest-ink-muted">
               420 Harbor Boulevard, Suite 100
               <br />
-              Host Desk: +1 (415) 555-0192
+              Front Desk: +1 (415) 555-0192
             </p>
           </div>
 
           <div>
             <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-guest-ink mb-3">
-              Accommodations
+              Showcase
             </h4>
             <ul className="flex flex-col gap-0.5 text-[13px] text-guest-ink-muted">
               <li>
@@ -899,7 +661,7 @@ export function PublicHomepage({
                   href="#transport"
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
-                  Chauffeur &amp; Transfers
+                  Chauffeur &amp; Spa
                 </a>
               </li>
             </ul>
@@ -907,25 +669,25 @@ export function PublicHomepage({
 
           <div>
             <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-guest-ink mb-3">
-              Guest Services
+              Front Desk
             </h4>
             <ul className="flex flex-col gap-0.5 text-[13px] text-guest-ink-muted">
               <li>
                 <button
                   type="button"
-                  onClick={() => onOpenPortal()}
+                  onClick={() => openAdminInquiry('Stay Inquiry')}
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
-                  Guest Portal
+                  Contact Admin
                 </button>
               </li>
               <li>
                 <button
                   type="button"
-                  onClick={() => setConciergeOpen(true)}
+                  onClick={() => setLoginOpen(true)}
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
-                  Speak with a Host
+                  Guest Login
                 </button>
               </li>
               <li>
@@ -982,10 +744,18 @@ export function PublicHomepage({
         </div>
       </footer>
 
-      <ConciergeDrawer
-        open={conciergeOpen}
-        onClose={() => setConciergeOpen(false)}
-        context="public"
+      <AdminInquiryDrawer
+        open={inquiryOpen}
+        onClose={() => setInquiryOpen(false)}
+        initialRequestType={inquiryType}
+        initialMessage={inquiryMessage}
+      />
+
+      <GuestLoginModal
+        open={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        onLoginSuccess={() => onOpenPortal()}
+        onContactAdmin={() => openAdminInquiry('Portal Access', 'I need assistance accessing the Guest Portal.')}
       />
     </div>
   );
