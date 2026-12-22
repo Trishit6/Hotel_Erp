@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { HOTEL_IMAGES } from '../data/hotelData';
 import { ResilientImage } from './ResilientImage';
@@ -23,7 +24,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Grandview Lobby',
     caption:
       'Travertine stone arrival framed by natural coastal daylight, where our hosts welcome you with chilled citrus tea.',
-    href: '#about',
+    href: '/about',
   },
   {
     id: 'deluxe-king',
@@ -32,7 +33,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Deluxe King Suite',
     caption:
       '48 sqm skyline retreat dressed in brushed oak, acoustic glazing, and crisp Italian linens.',
-    href: '#rooms',
+    href: '/suites',
   },
   {
     id: 'executive-suite',
@@ -41,7 +42,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Executive Corner Suite',
     caption:
       '72 sqm sunlit parlor lounge with a curated espresso bar, soaking tub, and harbor vistas.',
-    href: '#rooms',
+    href: '/suites',
   },
   {
     id: 'penthouse',
@@ -50,7 +51,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Penthouse Residence',
     caption:
       '135 sqm private terrace above the bay with a six-seat dining room and dedicated host.',
-    href: '#rooms',
+    href: '/suites',
   },
   {
     id: 'dining',
@@ -59,7 +60,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Seasonal Dining Room',
     caption:
       'Coastal tasting menus harvested daily and served beneath arched sunlit windows, or straight to your suite.',
-    href: '#dining',
+    href: '/dining',
   },
   {
     id: 'transfer',
@@ -68,7 +69,7 @@ const HERO_SLIDES: HeroSlide[] = [
     title: 'Private Chauffeur Fleet',
     caption:
       'Flight-synced sedans awaiting curbside with chilled mineral water and handpicked coastal notes.',
-    href: '#transport',
+    href: '/services',
     objectPosition: '50% 78%',
   },
 ];
@@ -264,8 +265,8 @@ export function HeroCarousel3D() {
                   isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
                 }`}
               >
-                <a
-                  href={slide.href}
+                <Link
+                  to={slide.href}
                   className="group inline-flex flex-col gap-1 max-w-xl focus-visible:outline-white rounded text-white"
                 >
                   <span className="font-editorial text-[23px] sm:text-[32px] font-semibold leading-[1.08] tracking-[-0.02em] drop-shadow-sm group-hover:underline decoration-guest-brass/80 underline-offset-4">
@@ -274,7 +275,7 @@ export function HeroCarousel3D() {
                   <span className="font-human text-[12.5px] sm:text-[15px] leading-relaxed text-white/90 line-clamp-2 sm:line-clamp-none">
                     {slide.caption}
                   </span>
-                </a>
+                </Link>
               </div>
             </div>
           );

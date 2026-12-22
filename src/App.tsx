@@ -4,16 +4,27 @@
  */
 
 import { useEffect, useState } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
+import { AdminLoginPage } from './components/AdminLoginPage';
 import { AdminPanel } from './components/AdminPanel';
 import { BookingModal } from './components/BookingModal';
+import { GuestLoginPage } from './components/GuestLoginPage';
 import { GuestPortal } from './components/GuestPortal';
+import { NotFoundPage } from './components/NotFoundPage';
 import { PolicyModal } from './components/PolicyModal';
 import { PublicHomepage } from './components/PublicHomepage';
 import { ReceiptModal } from './components/ReceiptModal';
 import { ServiceRequestModal } from './components/ServiceRequestModal';
 import { CreateReservationInput, useHotelStore } from './hooks/useHotelStore';
+import { PORTAL_TAB_PATHS } from './routes';
 import {
-  AppView,
   PolicyType,
   PortalTab,
   Reservation,
@@ -22,47 +33,30 @@ import {
   ServiceModalType,
 } from './types';
 
-const VIEW_PATHS: Record<AppView, string> = {
-  home: '/',
-  portal: '/portal',
-  admin: '/admin',
-};
-
-const VIEW_TITLES: Record<AppView, string> = {
-  home: 'Grandview Hotel & Suites — Luxury Hospitality',
-  portal: 'Guest Portal — Grandview Hotel & Suites',
-  admin: 'Admin Panel — Grandview Hotel & Suites',
-};
-
-function viewFromPathname(pathname: string): AppView {
-  const path = pathname.replace(/\/+$/, '').toLowerCase() || '/';
-  if (path === '/portal') return 'portal';
-  if (path === '/admin' || path === '/erp') return 'admin';
-  return 'home';
+function getPageTitle(pathname: string): string {
+  const clean = pathname.replace(/\/+$/, '').toLowerCase() || '/';
+  if (clean === '/portal/login') return 'Guest Login — Grandview Hotel & Suites';
+  if (clean === '/portal/stays') return 'My Stays — Guest Portal — Grandview';
+  if (clean === '/portal/services') return 'Dining & Spa — Guest Portal — Grandview';
+  if (clean === '/portal/billing') return 'Billing & Checkout — Guest Portal — Grandview';
+  if (clean === '/portal') return 'Guest Portal — Grandview Hotel & Suites';
+  if (clean === '/admin/login') return 'Admin Sign In — Grandview Hotel & Suites';
+  if (clean.startsWith('/admin')) return 'Admin Panel — Grandview Hotel & Suites';
+  if (clean === '/suites') return 'Suites & Residences — Grandview Hotel & Suites';
+  if (clean === '/dining') return 'Dining & Culinary — Grandview Hotel & Suites';
+  if (clean === '/services') return 'Chauffeur & Spa — Grandview Hotel & Suites';
+  if (clean === '/gallery') return 'Gallery — Grandview Hotel & Suites';
+  if (clean === '/about') return 'Our Story — Grandview Hotel & Suites';
+  if (clean === '/contact') return 'Contact Admin — Grandview Hotel & Suites';
+  if (clean === '/') return 'Grandview Hotel & Suites — Luxury Hospitality';
+  return 'Page Not Found — Grandview Hotel & Suites';
 }
 
-function legacyHashView(): AppView | null {
-  const legacyHash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
-  if (legacyHash === 'portal') return 'portal';
-  if (legacyHash === 'admin' || legacyHash === 'erp') return 'admin';
-  return null;
-}
-
-function readInitialView(): AppView {
-  if (typeof window === 'undefined') return 'home';
-  const legacyView = legacyHashView();
-  if (legacyView) {
-    window.history.replaceState(null, '', VIEW_PATHS[legacyView]);
-    return legacyView;
-  }
-  return viewFromPathname(window.location.pathname);
-}
-
-export default function App() {
+function AppRoutes() {
   const store = useHotelStore();
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const [view, setView] = useState<AppView>(readInitialView);
-  const [portalTab, setPortalTab] = useState<PortalTab>('overview');
   const [selectedInvoiceId, setSelectedInvoiceId] = useState<string>('RES-2027-0019');
   const [portalToast, setPortalToast] = useState<string | null>(null);
 
@@ -81,50 +75,23 @@ export default function App() {
     searched: false,
   });
 
-  // Sync document title & clean URL on view change
   useEffect(() => {
-    document.title = VIEW_TITLES[view];
-    const targetPath = VIEW_PATHS[view];
-    if (window.location.pathname !== targetPath) {
-      window.history.replaceState(null, '', targetPath);
-    }
-  }, [view]);
+    document.title = getPageTitle(location.pathname);
+  }, [location.pathname]);
 
-  useEffect(() => {
-    const syncViewFromLocation = () => {
-      const legacyView = legacyHashView();
-      if (legacyView) {
-        window.history.replaceState(null, '', VIEW_PATHS[legacyView]);
-        setView(legacyView);
-        return;
-      }
-      setView(viewFromPathname(window.location.pathname));
-    };
-    window.addEventListener('popstate', syncViewFromLocation);
-    window.addEventListener('hashchange', syncViewFromLocation);
-    return () => {
-      window.removeEventListener('popstate', syncViewFromLocation);
-      window.removeEventListener('hashchange', syncViewFromLocation);
-    };
-  }, []);
-
-  const navigateTo = (nextView: AppView) => {
-    setView(nextView);
-    const nextPath = VIEW_PATHS[nextView];
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState(null, '', nextPath);
+  const handleOpenPortal = (requestedService?: ServiceModalType) => {
+    if (requestedService) {
+      setServiceModal(requestedService);
+      navigate('/portal/services');
+    } else {
+      navigate('/portal');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenPortal = (requestedService?: ServiceModalType) => {
-    if (requestedService) {
-      setPortalTab('services');
-      setServiceModal(requestedService);
-    } else {
-      setPortalTab('overview');
-    }
-    navigateTo('portal');
+  const handleChangePortalTab = (tab: PortalTab) => {
+    navigate(PORTAL_TAB_PATHS[tab]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenBooking = (roomCategoryId: RoomCategoryId, mode: 'guest' | 'walkin' = 'guest') => {
@@ -138,11 +105,8 @@ export default function App() {
 
     if (bookingModalMode === 'guest') {
       setSelectedInvoiceId(created.id);
-      setPortalTab('checkout');
-      setPortalToast(
-        `Reservation ${created.id} created. Complete checkout below.`
-      );
-      navigateTo('portal');
+      setPortalToast(`Reservation ${created.id} created. Complete checkout below.`);
+      navigate('/portal/billing');
     }
   };
 
@@ -191,56 +155,100 @@ export default function App() {
     }
   };
 
+  const renderPublic = (
+    activeSection: 'home' | 'suites' | 'dining' | 'services' | 'gallery' | 'about' | 'contact'
+  ) => (
+    <PublicHomepage
+      activeSection={activeSection}
+      searchCriteria={searchCriteria}
+      onUpdateSearch={setSearchCriteria}
+      availabilityByCategory={store.availabilityByCategory}
+      onOpenBooking={(roomId) => handleOpenBooking(roomId, 'guest')}
+      onOpenPortal={handleOpenPortal}
+      onOpenErp={() => navigate('/admin/login')}
+      onOpenPolicy={setPolicyModal}
+    />
+  );
+
+  const renderPortal = (activeTab: PortalTab) => (
+    <GuestPortal
+      guest={store.state.guest}
+      activeStay={store.activeStay}
+      reservations={store.primaryReservations}
+      serviceRequests={store.primaryServiceRequests}
+      pendingIncidentalsTotal={store.pendingIncidentalsTotal}
+      activeTab={activeTab}
+      selectedInvoiceId={selectedInvoiceId}
+      toastMessage={portalToast}
+      onDismissToast={() => setPortalToast(null)}
+      onChangeTab={handleChangePortalTab}
+      onSelectInvoiceId={setSelectedInvoiceId}
+      onOpenHome={() => navigate('/')}
+      onOpenErp={() => navigate('/admin')}
+      onOpenServiceModal={setServiceModal}
+      onOpenReceipt={setReceiptReservation}
+      onPayReservation={store.payReservation}
+      onPayIncidentals={store.payIncidentals}
+      onCancelReservation={(id) => {
+        store.updateReservationStatus(id, 'Cancelled');
+        setPortalToast(`Reservation ${id} has been cancelled.`);
+      }}
+      onCancelService={(id) => {
+        store.updateServiceStatus(id, 'Cancelled');
+        setPortalToast(`Service request #${id} has been cancelled.`);
+      }}
+    />
+  );
+
+  const renderAdmin = () => (
+    <AdminPanel
+      onOpenHome={() => navigate('/')}
+      onOpenPortal={() => navigate('/portal')}
+    />
+  );
+
   return (
     <>
-      {view === 'home' && (
-        <PublicHomepage
-          searchCriteria={searchCriteria}
-          onUpdateSearch={setSearchCriteria}
-          availabilityByCategory={store.availabilityByCategory}
-          onOpenBooking={(roomId) => handleOpenBooking(roomId, 'guest')}
-          onOpenPortal={handleOpenPortal}
-          onOpenErp={() => navigateTo('admin')}
-          onOpenPolicy={setPolicyModal}
-        />
-      )}
+      <Routes>
+        {/* Public Website Routes */}
+        <Route path="/" element={renderPublic('home')} />
+        <Route path="/suites" element={renderPublic('suites')} />
+        <Route path="/dining" element={renderPublic('dining')} />
+        <Route path="/services" element={renderPublic('services')} />
+        <Route path="/gallery" element={renderPublic('gallery')} />
+        <Route path="/about" element={renderPublic('about')} />
+        <Route path="/contact" element={renderPublic('contact')} />
 
-      {view === 'portal' && (
-        <GuestPortal
-          guest={store.state.guest}
-          activeStay={store.activeStay}
-          reservations={store.primaryReservations}
-          serviceRequests={store.primaryServiceRequests}
-          pendingIncidentalsTotal={store.pendingIncidentalsTotal}
-          activeTab={portalTab}
-          selectedInvoiceId={selectedInvoiceId}
-          toastMessage={portalToast}
-          onDismissToast={() => setPortalToast(null)}
-          onChangeTab={setPortalTab}
-          onSelectInvoiceId={setSelectedInvoiceId}
-          onOpenHome={() => navigateTo('home')}
-          onOpenErp={() => navigateTo('admin')}
-          onOpenServiceModal={setServiceModal}
-          onOpenReceipt={setReceiptReservation}
-          onPayReservation={store.payReservation}
-          onPayIncidentals={store.payIncidentals}
-          onCancelReservation={(id) => {
-            store.updateReservationStatus(id, 'Cancelled');
-            setPortalToast(`Reservation ${id} has been cancelled.`);
-          }}
-          onCancelService={(id) => {
-            store.updateServiceStatus(id, 'Cancelled');
-            setPortalToast(`Service request #${id} has been cancelled.`);
-          }}
-        />
-      )}
+        {/* Guest Portal Routes */}
+        <Route path="/portal/login" element={<GuestLoginPage />} />
+        <Route path="/portal" element={renderPortal('overview')} />
+        <Route path="/portal/stays" element={renderPortal('stays')} />
+        <Route path="/portal/services" element={renderPortal('services')} />
+        <Route path="/portal/billing" element={renderPortal('checkout')} />
 
-      {view === 'admin' && (
-        <AdminPanel
-          onOpenHome={() => navigateTo('home')}
-          onOpenPortal={() => handleOpenPortal()}
-        />
-      )}
+        {/* Admin Panel Routes */}
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route path="/admin" element={renderAdmin()} />
+        <Route path="/admin/overview" element={renderAdmin()} />
+        <Route path="/admin/reservations" element={renderAdmin()} />
+        <Route path="/admin/rooms" element={renderAdmin()} />
+        <Route path="/admin/guests" element={renderAdmin()} />
+        <Route path="/admin/dining" element={renderAdmin()} />
+        <Route path="/admin/room-services" element={renderAdmin()} />
+        <Route path="/admin/car-services" element={renderAdmin()} />
+        <Route path="/admin/housekeeping" element={renderAdmin()} />
+        <Route path="/admin/billing" element={renderAdmin()} />
+        <Route path="/admin/staff" element={renderAdmin()} />
+        <Route path="/admin/inventory" element={renderAdmin()} />
+        <Route path="/admin/reports" element={renderAdmin()} />
+        <Route path="/admin/notifications" element={renderAdmin()} />
+        <Route path="/admin/settings" element={renderAdmin()} />
+        <Route path="/admin/audit-logs" element={renderAdmin()} />
+        <Route path="/erp" element={<Navigate to="/admin" replace />} />
+
+        {/* Branded 404 Fallback */}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
 
       <BookingModal
         roomCategoryId={bookingModalRoom}
@@ -268,5 +276,13 @@ export default function App() {
 
       <PolicyModal policyType={policyModal} onClose={() => setPolicyModal(null)} />
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
+    </BrowserRouter>
   );
 }

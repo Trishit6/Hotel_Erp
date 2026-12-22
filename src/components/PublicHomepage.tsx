@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   BedDouble,
@@ -17,16 +18,17 @@ import {
   TESTIMONIALS,
   TOTAL_HOTEL_ROOMS,
 } from '../data/hotelData';
+import type { PublicSection } from '../routes';
 import { PolicyType, RoomCategoryId, SearchCriteria, ServiceModalType } from '../types';
 import { formatCurrency } from '../utils/format';
 import { AdminInquiryDrawer, type AdminRequestType } from './AdminInquiryDrawer';
 import { GrandviewCrest } from './GuestBrand';
-import { GuestLoginModal } from './GuestLoginModal';
 import { HeroCarousel3D } from './HeroCarousel3D';
 import { Reveal3D, Tilt3DCard } from './Motion3D';
 import { ResilientImage } from './ResilientImage';
 
 interface PublicHomepageProps {
+  activeSection?: PublicSection;
   searchCriteria: SearchCriteria;
   onUpdateSearch: (next: SearchCriteria) => void;
   availabilityByCategory: Record<RoomCategoryId, number>;
@@ -36,16 +38,52 @@ interface PublicHomepageProps {
   onOpenPolicy: (policy: PolicyType) => void;
 }
 
+const SECTION_DOM_ID: Partial<Record<PublicSection, string>> = {
+  suites: 'rooms',
+  dining: 'dining',
+  services: 'transport',
+  gallery: 'gallery',
+  about: 'about',
+};
+
 export function PublicHomepage({
-  onOpenPortal,
-  onOpenErp,
+  activeSection = 'home',
   onOpenPolicy,
 }: PublicHomepageProps) {
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [inquiryOpen, setInquiryOpen] = useState(activeSection === 'contact');
   const [inquiryType, setInquiryType] = useState<AdminRequestType>('Stay Inquiry');
   const [inquiryMessage, setInquiryMessage] = useState('');
-  const [loginOpen, setLoginOpen] = useState(false);
+
+  // Sync route changes with section scrolling or Contact Admin drawer
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth';
+
+    if (activeSection === 'contact') {
+      setInquiryType('Stay Inquiry');
+      setInquiryOpen(true);
+      return;
+    }
+
+    if (activeSection === 'home') {
+      window.scrollTo({ top: 0, behavior });
+      return;
+    }
+
+    const domId = SECTION_DOM_ID[activeSection];
+    if (!domId) return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = document.getElementById(domId);
+      if (target) {
+        target.scrollIntoView({ behavior, block: 'start' });
+      }
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeSection]);
 
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -67,21 +105,19 @@ export function PublicHomepage({
     setInquiryOpen(true);
   };
 
-  const scrollToSuites = () => {
-    const target = document.getElementById('rooms');
-    if (!target) return;
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+  const closeAdminInquiry = () => {
+    setInquiryOpen(false);
+    if (activeSection === 'contact') {
+      navigate('/');
+    }
   };
 
   const navLinks = [
-    { href: '#rooms', label: 'Suites' },
-    { href: '#dining', label: 'Dining' },
-    { href: '#transport', label: 'Chauffeur & Spa' },
-    { href: '#gallery', label: 'Gallery' },
-    { href: '#about', label: 'Our Story' },
+    { to: '/suites', label: 'Suites', section: 'suites' as PublicSection },
+    { to: '/dining', label: 'Dining', section: 'dining' as PublicSection },
+    { to: '/services', label: 'Chauffeur & Spa', section: 'services' as PublicSection },
+    { to: '/gallery', label: 'Gallery', section: 'gallery' as PublicSection },
+    { to: '/about', label: 'Our Story', section: 'about' as PublicSection },
   ];
 
   return (
@@ -90,8 +126,8 @@ export function PublicHomepage({
       <header className="sticky top-0 z-40 h-[76px] border-b border-guest-border bg-guest-bg/90 backdrop-blur-md pt-[env(safe-area-inset-top)]">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-10 h-full flex items-center justify-between gap-2 sm:gap-4">
           {/* Left Zone: Logo Icon + Single-Line Wordmark */}
-          <a
-            href="#top"
+          <Link
+            to="/"
             className="flex items-center gap-2 sm:gap-3 min-w-0 rounded-lg focus-visible:outline-guest-forest"
           >
             <GrandviewCrest className="w-8 h-8 sm:w-9 sm:h-9" />
@@ -99,38 +135,45 @@ export function PublicHomepage({
               <span className="sm:hidden">Grandview</span>
               <span className="hidden sm:inline">Grandview Hotel &amp; Suites</span>
             </span>
-          </a>
+          </Link>
 
-          {/* Center Zone: Read-Only Anchor Links */}
+          {/* Center Zone: Read-Only Clean Route Links */}
           <nav
             aria-label="Primary site navigation"
             className="hidden lg:flex items-center gap-7"
           >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="relative py-1.5 text-[14px] font-medium text-guest-ink-muted hover:text-guest-ink transition-colors whitespace-nowrap shrink-0 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-guest-brass after:scale-x-0 after:origin-left hover:after:scale-x-100 after:transition-transform after:duration-200"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const isActive = activeSection === link.section;
+              return (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`relative py-1.5 text-[14px] font-medium transition-colors whitespace-nowrap shrink-0 after:content-[''] after:absolute after:inset-x-0 after:bottom-0 after:h-[1.5px] after:bg-guest-brass after:origin-left after:transition-transform after:duration-200 ${
+                    isActive
+                      ? 'text-guest-ink after:scale-x-100'
+                      : 'text-guest-ink-muted hover:text-guest-ink after:scale-x-0 hover:after:scale-x-100'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Right Zone: Subtle Guest Login Link + Single Primary Contact Admin Pill */}
           <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
-            <button
-              type="button"
-              onClick={() => setLoginOpen(true)}
+            <Link
+              to="/portal/login"
               className="hidden sm:inline-flex items-center gap-1.5 py-1.5 text-[13px] font-medium text-guest-ink-muted hover:text-guest-ink transition-colors whitespace-nowrap shrink-0"
             >
               <KeyRound className="w-3.5 h-3.5 text-guest-brass" aria-hidden="true" />
               <span>Guest Login</span>
-            </button>
+            </Link>
 
             <button
               type="button"
-              onClick={() => openAdminInquiry('Stay Inquiry')}
+              onClick={() => navigate('/contact')}
               className="inline-flex items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-3 sm:px-5 rounded-full bg-guest-forest text-guest-bg text-[12px] sm:text-[13px] font-semibold hover:bg-guest-forest-hover transition-colors whitespace-nowrap shrink-0 shadow-sm"
             >
               <Mail className="hidden min-[360px]:block w-3.5 h-3.5" aria-hidden="true" />
@@ -182,15 +225,15 @@ export function PublicHomepage({
 
             <nav aria-label="Mobile site navigation" className="flex-1 overflow-y-auto px-6 py-6 flex flex-col gap-1">
               {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
+                <Link
+                  key={link.to}
+                  to={link.to}
                   onClick={() => setMobileMenuOpen(false)}
                   className="min-h-[48px] flex items-center justify-between border-b border-guest-border/70 font-editorial text-[24px] font-medium tracking-[-0.01em] text-guest-ink hover:text-guest-forest transition-colors"
                 >
                   <span>{link.label}</span>
                   <ArrowRight className="w-4 h-4 text-guest-brass" aria-hidden="true" />
-                </a>
+                </Link>
               ))}
             </nav>
 
@@ -199,24 +242,21 @@ export function PublicHomepage({
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  openAdminInquiry('Stay Inquiry');
+                  navigate('/contact');
                 }}
                 className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold hover:bg-guest-forest-hover transition-colors"
               >
                 <Mail className="w-4 h-4" aria-hidden="true" />
                 <span>Contact Admin</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setLoginOpen(true);
-                }}
+              <Link
+                to="/portal/login"
+                onClick={() => setMobileMenuOpen(false)}
                 className="w-full min-h-[46px] inline-flex items-center justify-center gap-2 rounded-full border border-guest-border bg-guest-surface text-[14px] font-medium text-guest-ink hover:bg-guest-sand transition-colors"
               >
                 <KeyRound className="w-4 h-4 text-guest-brass" aria-hidden="true" />
                 <span>Guest Login</span>
-              </button>
+              </Link>
             </div>
           </aside>
         </div>
@@ -251,19 +291,18 @@ export function PublicHomepage({
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => openAdminInquiry('Stay Inquiry')}
+                    onClick={() => navigate('/contact')}
                     className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full bg-guest-forest text-guest-bg text-[14px] font-semibold hover:bg-guest-forest-hover transition-colors whitespace-nowrap shadow-sm"
                   >
                     <Mail className="w-4 h-4" aria-hidden="true" />
                     <span>Contact Admin</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={scrollToSuites}
+                  <Link
+                    to="/suites"
                     className="inline-flex items-center justify-center gap-2 min-h-[46px] px-6 rounded-full border border-guest-border bg-guest-surface text-guest-ink text-[14px] font-medium hover:bg-guest-sand hover:border-guest-brass/50 transition-colors whitespace-nowrap"
                   >
                     <span>Explore Suites</span>
-                  </button>
+                  </Link>
                 </div>
               </Reveal3D>
             </div>
@@ -641,28 +680,28 @@ export function PublicHomepage({
             </h4>
             <ul className="flex flex-col gap-0.5 text-[13px] text-guest-ink-muted">
               <li>
-                <a
-                  href="#rooms"
+                <Link
+                  to="/suites"
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
                   Suites &amp; Residences
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#dining"
+                <Link
+                  to="/dining"
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
                   Seasonal Dining
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="#transport"
+                <Link
+                  to="/services"
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
                   Chauffeur &amp; Spa
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -673,22 +712,20 @@ export function PublicHomepage({
             </h4>
             <ul className="flex flex-col gap-0.5 text-[13px] text-guest-ink-muted">
               <li>
-                <button
-                  type="button"
-                  onClick={() => openAdminInquiry('Stay Inquiry')}
+                <Link
+                  to="/contact"
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
                   Contact Admin
-                </button>
+                </Link>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => setLoginOpen(true)}
+                <Link
+                  to="/portal/login"
                   className="inline-flex items-center min-h-[36px] sm:min-h-0 sm:py-1 hover:text-guest-forest transition-colors"
                 >
                   Guest Login
-                </button>
+                </Link>
               </li>
               <li>
                 <button
@@ -733,29 +770,21 @@ export function PublicHomepage({
         <div className="border-t border-guest-border/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-guest-ink-subtle">
             <span>© 2026 Grandview Hotel &amp; Suites. All rights reserved.</span>
-            <button
-              type="button"
-              onClick={onOpenErp}
+            <Link
+              to="/admin/login"
               className="hover:text-guest-ink transition-colors underline decoration-guest-border underline-offset-4 hover:decoration-guest-ink"
             >
               Staff Login
-            </button>
+            </Link>
           </div>
         </div>
       </footer>
 
       <AdminInquiryDrawer
         open={inquiryOpen}
-        onClose={() => setInquiryOpen(false)}
+        onClose={closeAdminInquiry}
         initialRequestType={inquiryType}
         initialMessage={inquiryMessage}
-      />
-
-      <GuestLoginModal
-        open={loginOpen}
-        onClose={() => setLoginOpen(false)}
-        onLoginSuccess={() => onOpenPortal()}
-        onContactAdmin={() => openAdminInquiry('Portal Access', 'I need assistance accessing the Guest Portal.')}
       />
     </div>
   );

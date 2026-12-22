@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   BarChart3,
@@ -46,6 +47,7 @@ import {
 } from './modules/SystemModules';
 import { OverviewView } from './OverviewView';
 import { NAV_ITEMS, PROPERTIES } from '../data/seed';
+import { ADMIN_MODULE_PATHS, getAdminModuleFromPath } from '../routes';
 import { useErpStore } from '../store/useErpStore';
 import type { ModuleId, PropertyId, RoomOperationalStatus } from '../types/erp';
 
@@ -75,8 +77,10 @@ const MODULE_ICONS: Record<ModuleId, LucideIcon> = {
 export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
   const store = useErpStore();
   const { state, scoped, kpis } = store;
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const [activeModule, setActiveModule] = useState<ModuleId>('overview');
+  const activeModule: ModuleId = getAdminModuleFromPath(location.pathname) ?? 'overview';
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [roomFilterSeed, setRoomFilterSeed] = useState<RoomOperationalStatus | 'All'>('All');
@@ -121,7 +125,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
   const currentNav = NAV_ITEMS.find((n) => n.id === activeModule) ?? NAV_ITEMS[0];
 
   const selectModule = (id: ModuleId) => {
-    setActiveModule(id);
+    navigate(ADMIN_MODULE_PATHS[id]);
     setMobileSidebarOpen(false);
     setProfileMenuOpen(false);
     setSearchFocused(false);
@@ -262,10 +266,15 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
           const Icon = MODULE_ICONS[item.id];
           const active = activeModule === item.id;
           return (
-            <button
+            <Link
               key={item.id}
-              type="button"
-              onClick={() => selectModule(item.id)}
+              to={ADMIN_MODULE_PATHS[item.id]}
+              onClick={() => {
+                setMobileSidebarOpen(false);
+                setProfileMenuOpen(false);
+                setSearchFocused(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               aria-current={active ? 'page' : undefined}
               className={`w-full text-left flex items-center justify-between gap-2 px-3 py-2 rounded-sm transition-colors duration-state-change whitespace-nowrap ${
                 active
@@ -287,28 +296,28 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
                   {kpis.unreadNotifications}
                 </span>
               )}
-            </button>
+            </Link>
           );
         })}
       </nav>
 
       <div className="mt-auto border-t border-light-outline-variant p-gutter-sm pb-[max(0.5rem,env(safe-area-inset-bottom))] flex flex-col gap-1 shrink-0">
-        <button
-          type="button"
-          onClick={onOpenHome}
+        <Link
+          to="/"
+          onClick={() => setMobileSidebarOpen(false)}
           className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-sm text-body-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors"
         >
           <ArrowLeft className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Public Website</span>
-        </button>
-        <button
-          type="button"
-          onClick={onOpenPortal}
+        </Link>
+        <Link
+          to="/portal"
+          onClick={() => setMobileSidebarOpen(false)}
           className="w-full text-left flex items-center gap-2 px-3 py-2 rounded-sm text-body-sm text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors"
         >
           <BedDouble className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>Guest Portal</span>
-        </button>
+        </Link>
       </div>
     </>
   );

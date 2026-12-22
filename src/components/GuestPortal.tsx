@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   Bath,
@@ -16,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { PAYMENT_METHODS, ROOM_MAP } from '../data/hotelData';
+import { PORTAL_TAB_PATHS } from '../routes';
 import {
   GuestProfile,
   PortalTab,
@@ -492,9 +494,8 @@ export function GuestPortal({
             >
               <Menu className="w-4.5 h-4.5" aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={() => onChangeTab('overview')}
+            <Link
+              to="/portal"
               className="flex items-center gap-2.5 text-left min-w-0 rounded-lg"
             >
               <GrandviewCrest className="w-8 h-8 sm:w-9 sm:h-9" />
@@ -506,7 +507,7 @@ export function GuestPortal({
                   Guest Portal
                 </span>
               </div>
-            </button>
+            </Link>
           </div>
 
           {/* Center Zone: Primary Nav with Warm Sand Pill + Animated Bottom Indicator */}
@@ -517,10 +518,9 @@ export function GuestPortal({
             {PORTAL_TABS.map((tab) => {
               const isActive = activeTab === tab.id;
               return (
-                <button
+                <Link
                   key={tab.id}
-                  type="button"
-                  onClick={() => onChangeTab(tab.id)}
+                  to={PORTAL_TAB_PATHS[tab.id]}
                   aria-current={isActive ? 'page' : undefined}
                   className={`relative px-4 py-2 rounded-full text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                     isActive
@@ -535,7 +535,7 @@ export function GuestPortal({
                       className="guest-nav-indicator absolute left-4 right-4 -bottom-[17px] h-[2px] rounded-full bg-guest-forest"
                     />
                   )}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -556,14 +556,13 @@ export function GuestPortal({
               <span className="hidden sm:inline text-[13px] font-medium">24/7 Concierge</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenHome}
+            <Link
+              to="/"
               className="hidden xl:inline-flex items-center gap-1 h-10 px-2.5 text-[13px] font-medium text-guest-ink-muted hover:text-guest-forest transition-colors whitespace-nowrap shrink-0"
             >
               <span>Hotel Website</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+            </Link>
 
             <div className="relative" ref={profileRef}>
               <button
@@ -689,13 +688,10 @@ export function GuestPortal({
               {PORTAL_TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
-                  <button
+                  <Link
                     key={tab.id}
-                    type="button"
-                    onClick={() => {
-                      onChangeTab(tab.id);
-                      setMobileNavOpen(false);
-                    }}
+                    to={PORTAL_TAB_PATHS[tab.id]}
+                    onClick={() => setMobileNavOpen(false)}
                     className={`w-full min-h-[48px] text-left px-4 rounded-xl text-[15px] font-medium flex items-center justify-between transition-colors ${
                       isActive
                         ? 'bg-guest-sand text-guest-ink font-semibold'
@@ -706,7 +702,7 @@ export function GuestPortal({
                     {isActive && (
                       <span className="w-1.5 h-1.5 rounded-full bg-guest-forest" aria-hidden="true" />
                     )}
-                  </button>
+                  </Link>
                 );
               })}
             </nav>
