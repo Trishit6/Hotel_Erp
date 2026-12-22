@@ -72,7 +72,7 @@ export function HousekeepingModule({
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Housekeeping</h2>
@@ -113,7 +113,73 @@ export function HousekeepingModule({
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Housekeeping Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {tasks.map((t) => (
+          <div
+            key={t.id}
+            className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-mono-md text-light-primary">
+                Rm {t.roomNumber} · {t.roomCategory}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <StatusBadge label={t.priority} />
+                <StatusBadge label={t.status} />
+              </div>
+            </div>
+            <p className="font-body text-body-md text-light-on-surface">{t.task}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+              <select
+                aria-label={`Assign attendant for room ${t.roomNumber}`}
+                value={t.assignee}
+                onChange={(e) => onUpdate(t.id, { assignee: e.target.value })}
+                className="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1.5 text-body-sm"
+              >
+                {attendants.map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+              {t.status === 'Pending' && (
+                <button
+                  type="button"
+                  onClick={() => onUpdate(t.id, { status: 'In Progress' })}
+                  className="min-h-[36px] px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary"
+                >
+                  Start
+                </button>
+              )}
+              {t.status === 'In Progress' && (
+                <button
+                  type="button"
+                  onClick={() => onUpdate(t.id, { status: 'Inspection Required' })}
+                  className="min-h-[36px] px-2.5 py-1 rounded-sm bg-light-warning-container text-light-on-warning-container font-label text-label-sm"
+                >
+                  Mark Cleaned
+                </button>
+              )}
+              {t.status === 'Inspection Required' && (
+                <button
+                  type="button"
+                  onClick={() => onUpdate(t.id, { status: 'Approved' })}
+                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-success-container text-light-on-success-container font-label text-label-sm"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  Approve Room
+                </button>
+              )}
+              {t.status === 'Approved' && (
+                <span className="font-body text-body-sm text-light-outline">Signed Off</span>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -193,8 +259,8 @@ export function HousekeepingModule({
       </div>
 
       {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
+          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Assign Housekeeping Task</h3>
               <button
@@ -303,7 +369,7 @@ export function BillingModule({ invoices, onBack, onSelectInvoice, onRecordPayme
   const filtered = invoices.filter((i) => filter === 'All' || i.status === filter);
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Billing &amp; Payments</h2>
@@ -358,7 +424,61 @@ export function BillingModule({ invoices, onBack, onSelectInvoice, onRecordPayme
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Billing Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {filtered.map((inv) => (
+          <div
+            key={inv.id}
+            onClick={() => onSelectInvoice(inv.id)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelectInvoice(inv.id);
+              }
+            }}
+            className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-mono-md text-light-primary">{inv.invoiceCode}</span>
+              <StatusBadge label={inv.status} />
+            </div>
+            <div className="flex items-baseline justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-title text-title-sm text-light-on-surface truncate">
+                  {inv.guestName} · Rm {inv.roomNumber}
+                </p>
+                <p className="font-mono text-mono-sm text-light-on-surface-variant">{inv.bookingRef}</p>
+              </div>
+              <span className="font-mono text-mono-md text-light-on-surface tabular-nums shrink-0">
+                {formatCurrency(inv.amount)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant" onClick={(e) => e.stopPropagation()}>
+              {inv.status === 'Partial' ? (
+                <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                  Due {formatCurrency(inv.amount - inv.paidAmount)}
+                </span>
+              ) : (
+                <span className="font-body text-body-sm text-light-outline">{inv.method ?? 'Settled'}</span>
+              )}
+              {inv.status !== 'Paid' && inv.status !== 'Refunded' && (
+                <button
+                  type="button"
+                  onClick={() => onRecordPayment(inv.id)}
+                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm"
+                >
+                  <CreditCard className="w-3.5 h-3.5" aria-hidden="true" />
+                  Record Payment
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -463,7 +583,7 @@ export function StaffModule({ staff, onBack, onAdd, onUpdateStatus }: StaffModul
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Staff Management</h2>
@@ -490,13 +610,13 @@ export function StaffModule({ staff, onBack, onAdd, onUpdateStatus }: StaffModul
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
         {DEPARTMENTS.map((d) => (
           <button
             key={d}
             type="button"
             onClick={() => setDept(d)}
-            className={`px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap ${
+            className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap shrink-0 ${
               dept === d
                 ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                 : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant'
@@ -507,7 +627,40 @@ export function StaffModule({ staff, onBack, onAdd, onUpdateStatus }: StaffModul
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Staff Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {filtered.map((s) => (
+          <div
+            key={s.id}
+            className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-title text-title-sm text-light-on-surface truncate">{s.name}</p>
+                <p className="font-body text-body-sm text-light-on-surface-variant">
+                  {s.department} · {s.role}
+                </p>
+              </div>
+              <span className="font-mono text-mono-sm text-light-primary shrink-0">{s.empCode}</span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+              <span className="font-mono text-mono-sm text-light-on-surface-variant">{s.shift}</span>
+              <select
+                aria-label={`Duty status for ${s.name}`}
+                value={s.status}
+                onChange={(e) => onUpdateStatus(s.id, e.target.value as StaffDutyStatus)}
+                className="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-body-sm"
+              >
+                <option value="On Duty">On Duty</option>
+                <option value="Break">Break</option>
+                <option value="Off Duty">Off Duty</option>
+              </select>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -551,8 +704,8 @@ export function StaffModule({ staff, onBack, onAdd, onUpdateStatus }: StaffModul
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
+          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Add Staff Member</h3>
               <button
@@ -680,7 +833,7 @@ export function InventoryModule({ items, onBack, onAdjust, onAdd }: InventoryMod
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Inventory Management</h2>
@@ -733,7 +886,62 @@ export function InventoryModule({ items, onBack, onAdjust, onAdd }: InventoryMod
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Inventory Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {filtered.map((item) => {
+          const isLow = item.quantity <= item.reorderLevel;
+          const status = item.quantity === 0 ? 'Out of Stock' : isLow ? 'Low Stock' : 'In Stock';
+          return (
+            <div
+              key={item.id}
+              className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-mono text-mono-sm text-light-primary">{item.sku}</p>
+                  <p className="font-title text-title-sm text-light-on-surface">{item.name}</p>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    {item.category} · {item.supplier}
+                  </p>
+                </div>
+                <StatusBadge label={status} />
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+                <div className="inline-flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label={`Decrease ${item.name}`}
+                    onClick={() => onAdjust(item.id, -1)}
+                    className="w-9 h-9 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md"
+                  >
+                    -
+                  </button>
+                  <span className="font-mono text-mono-md tabular-nums min-w-[78px] text-center">
+                    {item.quantity} {item.unit}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Increase ${item.name}`}
+                    onClick={() => onAdjust(item.id, 1)}
+                    className="w-9 h-9 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md"
+                  >
+                    +
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onAdjust(item.id, item.reorderLevel * 2, true)}
+                  className="min-h-[36px] px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary"
+                >
+                  Restock +{item.reorderLevel * 2}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -804,8 +1012,8 @@ export function InventoryModule({ items, onBack, onAdjust, onAdd }: InventoryMod
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
+          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Add Inventory SKU</h3>
               <button

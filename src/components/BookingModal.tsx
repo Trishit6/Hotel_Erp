@@ -110,17 +110,17 @@ export function BookingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-room-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-gutter-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-3 sm:p-gutter-md overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl my-auto"
+        className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-gutter-md mb-gutter-sm">
           <h3
             id="modal-room-title"
-            className="font-headline text-headline-md text-light-on-surface"
+            className="font-headline text-headline-sm sm:text-headline-md text-light-on-surface"
           >
             {mode === 'walkin' ? 'New Front Desk Reservation' : `Reserve ${room.name}`}
           </h3>
@@ -128,7 +128,7 @@ export function BookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-9 h-9 inline-flex items-center justify-center rounded-lg hover:bg-light-surface-container-low text-light-on-surface transition-colors"
+            className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg hover:bg-light-surface-container-low text-light-on-surface transition-colors shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -158,8 +158,8 @@ export function BookingModal({
             </label>
           )}
 
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <label className="flex flex-col gap-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <label className="flex flex-col gap-1 min-w-0">
               <span className="font-label text-label-md text-light-on-surface">Check-in</span>
               <input
                 type="date"
@@ -167,10 +167,10 @@ export function BookingModal({
                 min="2026-12-17"
                 onChange={(e) => setCheckIn(e.target.value)}
                 required
-                className="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               />
             </label>
-            <label className="flex flex-col gap-1">
+            <label className="flex flex-col gap-1 min-w-0">
               <span className="font-label text-label-md text-light-on-surface">Check-out</span>
               <input
                 type="date"
@@ -178,7 +178,7 @@ export function BookingModal({
                 min={checkIn}
                 onChange={(e) => setCheckOut(e.target.value)}
                 required
-                className="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
               />
             </label>
           </div>
@@ -278,17 +278,17 @@ export function BookingModal({
             </p>
           )}
 
-          <div className="flex justify-end gap-gutter-sm pt-gutter-xs">
+          <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-gutter-xs">
             <button
               type="button"
               onClick={onClose}
-              className="px-gutter-md py-2.5 rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto min-h-[44px] px-gutter-md py-2.5 rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors whitespace-nowrap"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto min-h-[44px] px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
             >
               {mode === 'walkin' ? 'Create Reservation' : 'Continue to OTP & Payment'}
             </button>

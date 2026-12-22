@@ -64,7 +64,7 @@ export function ReservationsModule({
   );
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Reservations &amp; Calendar</h2>
@@ -111,8 +111,8 @@ export function ReservationsModule({
 
       {view === 'queue' ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+            <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
               {STATUS_OPTIONS.map((st) => {
                 const active = statusFilter === st;
                 return (
@@ -121,7 +121,7 @@ export function ReservationsModule({
                     type="button"
                     onClick={() => setStatusFilter(st)}
                     aria-pressed={active}
-                    className={`px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap transition-colors ${
+                    className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
                       active
                         ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                         : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface'
@@ -145,7 +145,97 @@ export function ReservationsModule({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+          {/* Mobile Card List */}
+          <div className="md:hidden flex flex-col gap-gutter-sm">
+            {filtered.length === 0 ? (
+              <div className="rounded-lg border border-light-outline-variant px-gutter-md py-10 text-center">
+                <p className="font-body text-body-md text-light-on-surface-variant mb-3">
+                  No reservations match your current search or filter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatusFilter('All');
+                    setQuery('');
+                  }}
+                  className="min-h-[40px] px-3 py-1.5 rounded-sm border border-light-outline-variant font-label text-label-sm text-light-primary hover:bg-light-primary-tint"
+                >
+                  Clear filters
+                </button>
+              </div>
+            ) : (
+              filtered.map((b) => (
+                <div
+                  key={b.id}
+                  onClick={() => onSelectBooking(b.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectBooking(b.id);
+                    }
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2 active:bg-light-surface-container-low cursor-pointer"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-mono-md text-light-primary">{b.ref}</span>
+                    <StatusBadge label={b.status} />
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-title text-title-sm text-light-on-surface truncate">{b.guestName}</p>
+                      <p className="font-body text-body-sm text-light-on-surface-variant">
+                        Room {b.roomNumber} · {b.roomCategory}
+                      </p>
+                    </div>
+                    <span className="font-mono text-mono-md text-light-on-surface tabular-nums shrink-0">
+                      {formatCurrency(b.amount)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+                    <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
+                      {formatShortDateRange(b.checkIn, b.checkOut)} · {b.nights}n
+                    </span>
+                    <div onClick={(e) => e.stopPropagation()}>
+                      {b.status === 'Pending OTP' && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateStatus(b.id, 'Confirmed')}
+                          className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-success-container text-light-on-success-container font-label text-label-sm"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          Verify OTP
+                        </button>
+                      )}
+                      {b.status === 'Confirmed' && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateStatus(b.id, 'Checked In')}
+                          className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm"
+                        >
+                          <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                          Check In
+                        </button>
+                      )}
+                      {b.status === 'Checked In' && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateStatus(b.id, 'Checked Out')}
+                          className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm"
+                        >
+                          <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                          Check Out
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
             <table className="w-full text-left border-collapse">
               <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
                 <tr>
@@ -256,21 +346,24 @@ export function ReservationsModule({
       ) : (
         <div className="flex flex-col gap-gutter-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-light-on-surface-variant">
-            <span>Select any reservation block to inspect details, or create a manual booking.</span>
+            <span>
+              Select any reservation block to inspect details.
+              <span className="md:hidden"> Swipe horizontally to view all days.</span>
+            </span>
             <button
               type="button"
               onClick={onOpenNewBooking}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-light-primary-tint text-light-primary-container font-label text-label-sm hover:bg-light-primary hover:text-light-on-primary transition-colors"
+              className="min-h-[36px] sm:min-h-0 inline-flex items-center gap-1 px-3 py-1 rounded-sm bg-light-primary-tint text-light-primary-container font-label text-label-sm hover:bg-light-primary hover:text-light-on-primary transition-colors"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               Add to Tape
             </button>
           </div>
           <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
-            <table className="w-full min-w-[780px] text-left border-collapse">
+            <table className="w-full min-w-[740px] text-left border-collapse">
               <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
                 <tr>
-                  <th className="w-44 px-3 py-2.5 font-label text-label-md text-light-on-surface-variant border-r border-light-outline-variant">
+                  <th className="sticky left-0 z-10 bg-light-surface-container-low w-32 sm:w-44 px-3 py-2.5 font-label text-label-md text-light-on-surface-variant border-r border-light-outline-variant">
                     Room
                   </th>
                   {CALENDAR_DAYS.map((day) => (
@@ -290,9 +383,9 @@ export function ReservationsModule({
               <tbody className="divide-y divide-light-outline-variant">
                 {rooms.map((room) => (
                   <tr key={room.id}>
-                    <td className="px-3 py-2.5 border-r border-light-outline-variant bg-light-surface/60">
+                    <td className="sticky left-0 z-10 px-3 py-2.5 border-r border-light-outline-variant bg-light-surface-container-lowest">
                       <p className="font-mono text-mono-md text-light-on-surface">{room.number}</p>
-                      <p className="font-body text-body-sm text-light-on-surface-variant">{room.category}</p>
+                      <p className="font-body text-body-sm text-light-on-surface-variant truncate max-w-[6.5rem] sm:max-w-none">{room.category}</p>
                     </td>
                     {CALENDAR_DAYS.map((day) => {
                       const booking = activeBookings.find(

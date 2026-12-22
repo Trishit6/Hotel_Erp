@@ -98,14 +98,14 @@ export function PublicHomepage({
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
       {/* Clean White Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest">
-        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest pt-[env(safe-area-inset-top)]">
+        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-md">
           <a
             href="#top"
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 rounded"
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0 rounded"
           >
             <span className="w-2 h-2 rounded-full bg-light-gold shrink-0" aria-hidden="true" />
-            <span className="font-headline text-headline-md text-light-on-surface tracking-tight">
+            <span className="font-headline text-headline-sm sm:text-headline-md text-light-on-surface tracking-tight truncate">
               Grandview Hotel &amp; Suites
             </span>
           </a>
@@ -147,7 +147,7 @@ export function PublicHomepage({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={mobileMenuOpen}
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface"
             >
               {mobileMenuOpen ? (
                 <X className="w-5 h-5" aria-hidden="true" />
@@ -160,26 +160,26 @@ export function PublicHomepage({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-md">
-            <div className="flex flex-col gap-gutter-sm">
+          <div className="lg:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-gutter-md max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-lg">
+            <div className="flex flex-col gap-1">
               {navLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2 font-body text-body-md text-light-on-surface hover:text-light-primary"
+                  className="min-h-[44px] flex items-center px-2 rounded-lg font-body text-body-lg text-light-on-surface hover:bg-light-surface-container-low hover:text-light-primary transition-colors"
                 >
                   {link.label}
                 </a>
               ))}
-              <div className="pt-2 mt-1 border-t border-light-outline-variant flex flex-col gap-2">
+              <div className="pt-3 mt-2 border-t border-light-outline-variant flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     onOpenPortal();
                   }}
-                  className="w-full py-2.5 px-gutter-md rounded-lg border border-light-outline-variant text-left font-label text-label-lg text-light-primary"
+                  className="w-full min-h-[44px] py-2.5 px-gutter-md rounded-lg border border-light-outline-variant text-center font-label text-label-lg text-light-primary hover:bg-light-primary-tint transition-colors"
                 >
                   Guest Portal
                 </button>
@@ -189,7 +189,7 @@ export function PublicHomepage({
                     setMobileMenuOpen(false);
                     onOpenErp();
                   }}
-                  className="w-full py-2.5 px-gutter-md rounded-lg bg-light-primary text-left font-label text-label-lg text-light-on-primary"
+                  className="w-full min-h-[44px] py-2.5 px-gutter-md rounded-lg bg-light-primary text-center font-label text-label-lg text-light-on-primary hover:bg-light-primary-container transition-colors"
                 >
                   Admin Panel
                 </button>
@@ -201,9 +201,9 @@ export function PublicHomepage({
 
       <main id="top" className="flex-1">
         {/* Bright Editorial Hero + Floating White Booking Panel */}
-        <section className="bg-light-surface pt-gutter-xl pb-section">
+        <section className="bg-light-surface pt-gutter-lg sm:pt-gutter-xl pb-gutter-xl sm:pb-section">
           <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-end mb-gutter-xl">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md sm:gap-gutter-lg items-end mb-gutter-lg sm:mb-gutter-xl">
               <div className="lg:col-span-8 flex flex-col gap-gutter-sm">
                 <div className="inline-flex items-center gap-2">
                   <span className="w-6 h-px bg-light-gold" aria-hidden="true" />
@@ -221,17 +221,17 @@ export function PublicHomepage({
                   Architectural suites, seasonal coastal dining, private chauffeur transfers, and
                   seamless SMS or WhatsApp verified check-in.
                 </p>
-                <div className="flex flex-wrap items-center gap-gutter-sm">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-sm">
                   <a
                     href="#rooms"
-                    className="inline-flex items-center gap-1.5 px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
                   >
                     <span className="font-label text-label-lg">Explore Suites</span>
                   </a>
                   <button
                     type="button"
                     onClick={() => onOpenPortal()}
-                    className="inline-flex items-center gap-1.5 px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
                   >
                     <span className="font-label text-label-lg">My Reservation</span>
                   </button>
@@ -246,16 +246,16 @@ export function PublicHomepage({
                   src={HOTEL_IMAGES.heroLobby}
                   alt="Sunlit modern hotel lobby with travertine stone and warm oak seating"
                   fallbackLabel="Grandview Lobby"
-                  className="w-full h-[380px] md:h-[460px] object-cover"
+                  className="w-full h-[240px] sm:h-[340px] md:h-[460px] object-cover"
                 />
               </div>
 
               <form
                 onSubmit={handleSearchSubmit}
-                className="relative mt-4 lg:-mt-12 mx-auto max-w-6xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-lg"
+                className="relative mt-4 lg:-mt-12 mx-auto max-w-6xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-lg"
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-end">
-                  <label className="flex flex-col gap-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-end">
+                  <label className="flex flex-col gap-1.5 min-w-0">
                     <span className="font-label text-label-md text-light-on-surface">Check-in</span>
                     <input
                       type="date"
@@ -264,11 +264,11 @@ export function PublicHomepage({
                       onChange={(e) =>
                         onUpdateSearch({ ...searchCriteria, checkIn: e.target.value })
                       }
-                      className="w-full rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                      className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                     />
                   </label>
 
-                  <label className="flex flex-col gap-1.5">
+                  <label className="flex flex-col gap-1.5 min-w-0">
                     <span className="font-label text-label-md text-light-on-surface">
                       Check-out
                     </span>
@@ -279,11 +279,11 @@ export function PublicHomepage({
                       onChange={(e) =>
                         onUpdateSearch({ ...searchCriteria, checkOut: e.target.value })
                       }
-                      className="w-full rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                      className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                     />
                   </label>
 
-                  <label className="flex flex-col gap-1.5">
+                  <label className="flex flex-col gap-1.5 min-w-0">
                     <span className="font-label text-label-md text-light-on-surface">Guests</span>
                     <select
                       value={searchCriteria.guestsLabel}
@@ -294,7 +294,7 @@ export function PublicHomepage({
                           guestCount: parseGuestCount(e.target.value),
                         })
                       }
-                      className="w-full rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                      className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                     >
                       {GUEST_OPTIONS.map((opt) => (
                         <option key={opt} value={opt}>
@@ -304,7 +304,7 @@ export function PublicHomepage({
                     </select>
                   </label>
 
-                  <label className="flex flex-col gap-1.5">
+                  <label className="flex flex-col gap-1.5 min-w-0">
                     <span className="font-label text-label-md text-light-on-surface">
                       Room Category
                     </span>
@@ -313,7 +313,7 @@ export function PublicHomepage({
                       onChange={(e) =>
                         onUpdateSearch({ ...searchCriteria, categoryFilter: e.target.value })
                       }
-                      className="w-full rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                      className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                     >
                       <option value="All Categories">All Categories</option>
                       {ROOM_CATEGORIES.map((room) => (
@@ -326,7 +326,7 @@ export function PublicHomepage({
 
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
+                    className="w-full sm:col-span-2 lg:col-span-1 min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
                   >
                     <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span className="font-label text-label-lg">Search Availability</span>
@@ -538,11 +538,11 @@ export function PublicHomepage({
                           src={room.image}
                           alt={`${room.name} interior with ${room.viewLabel.toLowerCase()}`}
                           fallbackLabel={room.name}
-                          className="w-full h-60 object-cover"
+                          className="w-full h-52 sm:h-60 object-cover"
                         />
-                        <div className="p-gutter-lg">
+                        <div className="p-gutter-md sm:p-gutter-lg">
                           <header className="mb-gutter-sm">
-                            <div className="flex items-center justify-between gap-gutter-sm mb-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                               <StatusBadge label={badgeLabel} tone={badgeTone} />
                               <span className="font-body text-body-sm text-light-on-surface-variant whitespace-nowrap tabular-nums">
                                 {room.sqm} sqm · Up to {room.maxGuests} Guests
@@ -558,7 +558,7 @@ export function PublicHomepage({
                         </div>
                       </div>
 
-                      <footer className="px-gutter-lg py-gutter-md border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+                      <footer className="px-gutter-md sm:px-gutter-lg py-gutter-md border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
                         <span className="font-title text-title-md text-light-on-surface tabular-nums whitespace-nowrap">
                           {formatCurrency(room.rate)}{' '}
                           <span className="font-body text-body-sm text-light-on-surface-variant">
@@ -569,7 +569,7 @@ export function PublicHomepage({
                           type="button"
                           disabled={isSoldOut}
                           onClick={() => onOpenBooking(room.id)}
-                          className="px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-50 transition-colors duration-state-change whitespace-nowrap shrink-0"
+                          className="min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-50 transition-colors duration-state-change whitespace-nowrap shrink-0"
                         >
                           <span className="font-label text-label-md">
                             {isSoldOut ? 'Unavailable' : 'Reserve Suite'}
@@ -593,7 +593,7 @@ export function PublicHomepage({
                   src={HOTEL_IMAGES.dining}
                   alt="Hotel dining room with white tablecloths and warm sunlit arched windows"
                   fallbackLabel="Seasonal Dining Room"
-                  className="w-full h-80 object-cover rounded-xl border border-light-outline-variant"
+                  className="w-full h-56 sm:h-72 lg:h-80 object-cover rounded-xl border border-light-outline-variant"
                 />
               </div>
               <div className="lg:col-span-6 flex flex-col gap-gutter-md">
@@ -612,7 +612,7 @@ export function PublicHomepage({
                   <button
                     type="button"
                     onClick={() => onOpenPortal('dining')}
-                    className="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
                   >
                     <Utensils className="w-4 h-4 text-light-primary" aria-hidden="true" />
                     <span className="font-label text-label-lg">Order In-Room Dining</span>
@@ -641,7 +641,7 @@ export function PublicHomepage({
                   <button
                     type="button"
                     onClick={() => onOpenPortal('transport')}
-                    className="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+                    className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
                   >
                     <Car className="w-4 h-4 text-light-primary" aria-hidden="true" />
                     <span className="font-label text-label-lg">Schedule Airport Transfer</span>
@@ -653,7 +653,7 @@ export function PublicHomepage({
                   src={HOTEL_IMAGES.carTransfer}
                   alt="Executive black sedan at modern hotel travertine entrance"
                   fallbackLabel="Private Chauffeur Fleet"
-                  className="w-full h-80 object-cover object-[50%_78%] rounded-xl border border-light-outline-variant"
+                  className="w-full h-56 sm:h-72 lg:h-80 object-cover object-[50%_78%] rounded-xl border border-light-outline-variant"
                 />
               </div>
             </div>
@@ -713,7 +713,7 @@ export function PublicHomepage({
         id="contact"
         className="border-t border-light-outline-variant bg-light-surface-container-low"
       >
-        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl py-section grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
+        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl pt-gutter-xl sm:pt-section pb-[max(2.5rem,env(safe-area-inset-bottom))] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg sm:gap-gutter-xl">
           <div>
             <h3 className="font-headline text-headline-sm text-light-on-surface mb-gutter-sm">
               Grandview Hotel &amp; Suites

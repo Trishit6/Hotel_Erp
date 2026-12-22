@@ -64,7 +64,7 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">CRM &amp; Customers</h2>
@@ -121,7 +121,52 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Guest Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {filtered.map((g) => (
+          <div
+            key={g.id}
+            onClick={() => onSelectGuest(g.id)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelectGuest(g.id);
+              }
+            }}
+            className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-title text-title-sm text-light-on-surface truncate">{g.name}</p>
+                <p className="font-body text-body-sm text-light-on-surface-variant truncate">{g.email}</p>
+              </div>
+              <StatusBadge label={g.tier} tone={g.tier === 'Standard' ? 'neutral' : 'gold'} />
+            </div>
+            <p className="font-mono text-mono-sm text-light-on-surface-variant">{g.phone}</p>
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant" onClick={(e) => e.stopPropagation()}>
+              {g.otpStatus === 'Pending' ? (
+                <button
+                  type="button"
+                  onClick={() => onVerifyOtp(g.id)}
+                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-warning-container text-light-on-warning-container font-label text-label-sm"
+                >
+                  <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
+                  Verify OTP
+                </button>
+              ) : (
+                <StatusBadge label={g.otpStatus} />
+              )}
+              <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
+                {g.stays} stays · {formatCurrency(g.lifetimeSpend, false)}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -175,8 +220,8 @@ export function CrmModule({ guests, onBack, onSelectGuest, onAddGuest, onVerifyO
       </div>
 
       {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
+          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm text-light-on-surface">Add Guest Profile</h3>
               <button
@@ -311,7 +356,7 @@ export function FnbModule({
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Food &amp; Beverage</h2>
@@ -359,57 +404,95 @@ export function FnbModule({
       </div>
 
       {tab === 'orders' ? (
-        <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
-              <tr>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Order</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Room</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Items</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Status</th>
-                <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">Amount</th>
-                <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-light-outline-variant">
-              {orders.map((order) => {
-                const next = NEXT_FNB_STATUS[order.status];
-                return (
-                  <tr key={order.id} className="hover:bg-light-surface">
-                    <td className="px-gutter-md py-3 whitespace-nowrap">
-                      <p className="font-mono text-mono-md text-light-primary">{order.orderCode}</p>
-                      <p className="font-body text-body-sm text-light-on-surface-variant">{order.orderedAt}</p>
-                    </td>
-                    <td className="px-gutter-md py-3 whitespace-nowrap">
-                      <p className="font-mono text-mono-md">{order.roomNumber}</p>
-                      <p className="font-body text-body-sm text-light-on-surface-variant">{order.guestName}</p>
-                    </td>
-                    <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface">{order.itemsSummary}</td>
-                    <td className="px-gutter-md py-3 whitespace-nowrap">
-                      <StatusBadge label={order.status} />
-                    </td>
-                    <td className="px-gutter-md py-3 text-right font-mono text-mono-md tabular-nums whitespace-nowrap">
+        <>
+          <div className="md:hidden flex flex-col gap-gutter-sm">
+            {orders.map((order) => {
+              const next = NEXT_FNB_STATUS[order.status];
+              return (
+                <div
+                  key={order.id}
+                  className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-mono-md text-light-primary">{order.orderCode}</span>
+                    <StatusBadge label={order.status} />
+                  </div>
+                  <p className="font-body text-body-md text-light-on-surface">{order.itemsSummary}</p>
+                  <p className="font-body text-body-sm text-light-on-surface-variant">
+                    Room {order.roomNumber} · {order.guestName} · {order.orderedAt}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+                    <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
                       {formatCurrency(order.amount)}
-                    </td>
-                    <td className="px-gutter-md py-3 text-right whitespace-nowrap">
-                      {next ? (
-                        <button
-                          type="button"
-                          onClick={() => onUpdateStatus(order.id, next)}
-                          className="px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary hover:bg-light-primary-tint"
-                        >
-                          Mark {next}
-                        </button>
-                      ) : (
-                        <span className="font-body text-body-sm text-light-outline">Completed</span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                    </span>
+                    {next ? (
+                      <button
+                        type="button"
+                        onClick={() => onUpdateStatus(order.id, next)}
+                        className="min-h-[36px] px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary"
+                      >
+                        Mark {next}
+                      </button>
+                    ) : (
+                      <span className="font-body text-body-sm text-light-outline">Completed</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Order</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Room</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Items</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">Amount</th>
+                  <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-light-outline-variant">
+                {orders.map((order) => {
+                  const next = NEXT_FNB_STATUS[order.status];
+                  return (
+                    <tr key={order.id} className="hover:bg-light-surface">
+                      <td className="px-gutter-md py-3 whitespace-nowrap">
+                        <p className="font-mono text-mono-md text-light-primary">{order.orderCode}</p>
+                        <p className="font-body text-body-sm text-light-on-surface-variant">{order.orderedAt}</p>
+                      </td>
+                      <td className="px-gutter-md py-3 whitespace-nowrap">
+                        <p className="font-mono text-mono-md">{order.roomNumber}</p>
+                        <p className="font-body text-body-sm text-light-on-surface-variant">{order.guestName}</p>
+                      </td>
+                      <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface">{order.itemsSummary}</td>
+                      <td className="px-gutter-md py-3 whitespace-nowrap">
+                        <StatusBadge label={order.status} />
+                      </td>
+                      <td className="px-gutter-md py-3 text-right font-mono text-mono-md tabular-nums whitespace-nowrap">
+                        {formatCurrency(order.amount)}
+                      </td>
+                      <td className="px-gutter-md py-3 text-right whitespace-nowrap">
+                        {next ? (
+                          <button
+                            type="button"
+                            onClick={() => onUpdateStatus(order.id, next)}
+                            className="px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary hover:bg-light-primary-tint"
+                          >
+                            Mark {next}
+                          </button>
+                        ) : (
+                          <span className="font-body text-body-sm text-light-outline">Completed</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm">
           {menu.map((item) => (
@@ -441,8 +524,8 @@ export function FnbModule({
       )}
 
       {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
-          <div className="w-full max-w-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
+          <div className="w-full max-w-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] flex flex-col">
             <div className="flex items-center justify-between mb-gutter-md">
               <div className="flex items-center gap-2">
                 <Utensils className="w-4 h-4 text-light-primary" aria-hidden="true" />
@@ -589,7 +672,7 @@ export function RoomServiceModule({
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Room Services</h2>
@@ -633,7 +716,56 @@ export function RoomServiceModule({
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Room Service Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {filtered.map((req) => {
+          const next = NEXT_RS_STATUS[req.status];
+          return (
+            <div
+              key={req.id}
+              className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-mono-md text-light-primary">
+                  {req.requestCode} · Rm {req.roomNumber}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <StatusBadge label={req.priority} />
+                  <StatusBadge label={req.status} />
+                </div>
+              </div>
+              <p className="font-body text-body-md text-light-on-surface">{req.details}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+                <select
+                  aria-label={`Assign staff for ${req.requestCode}`}
+                  value={req.assignee}
+                  onChange={(e) => onUpdate(req.id, { assignee: e.target.value })}
+                  className="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1.5 text-body-sm"
+                >
+                  {staffNames.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+                {next ? (
+                  <button
+                    type="button"
+                    onClick={() => onUpdate(req.id, { status: next })}
+                    className="min-h-[36px] px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary"
+                  >
+                    Mark {next}
+                  </button>
+                ) : (
+                  <span className="font-body text-body-sm text-light-outline">Done</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -697,8 +829,8 @@ export function RoomServiceModule({
       </div>
 
       {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
+          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Log Room Service Request</h3>
               <button
@@ -830,7 +962,7 @@ export function CarServiceModule({ transfers, onBack, onCreate, onUpdate }: CarS
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Car &amp; Transportation</h2>
@@ -876,7 +1008,57 @@ export function CarServiceModule({ transfers, onBack, onCreate, onUpdate }: CarS
         ))}
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Car Transfer Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {transfers.map((trp) => {
+          const next = NEXT_TRIP_STATUS[trp.status];
+          return (
+            <div
+              key={trp.id}
+              className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-mono-md text-light-primary">{trp.tripCode}</span>
+                <StatusBadge label={trp.status} />
+              </div>
+              <div>
+                <p className="font-title text-title-sm text-light-on-surface">{trp.guestName}</p>
+                <p className="font-body text-body-sm text-light-on-surface-variant">{trp.route}</p>
+                <p className="font-mono text-mono-sm text-light-on-surface-variant mt-0.5">
+                  {trp.vehicleType} · {trp.pickupTime}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+                <select
+                  aria-label={`Assign driver for ${trp.tripCode}`}
+                  value={trp.driverName}
+                  onChange={(e) => onUpdate(trp.id, { driverName: e.target.value })}
+                  className="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1.5 text-body-sm"
+                >
+                  {DRIVERS.map((d) => (
+                    <option key={d} value={d}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+                {next ? (
+                  <button
+                    type="button"
+                    onClick={() => onUpdate(trp.id, { status: next })}
+                    className="min-h-[36px] px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary"
+                  >
+                    Mark {next}
+                  </button>
+                ) : (
+                  <span className="font-body text-body-sm text-light-outline">Completed</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -942,8 +1124,8 @@ export function CarServiceModule({ transfers, onBack, onCreate, onUpdate }: CarS
       </div>
 
       {showNew && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md">
-          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto">
+          <div className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto">
             <div className="flex items-center justify-between mb-gutter-md">
               <h3 className="font-headline text-headline-sm">Schedule Guest Transfer</h3>
               <button

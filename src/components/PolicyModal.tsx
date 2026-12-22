@@ -27,11 +27,11 @@ export function PolicyModal({ policyType, onClose }: PolicyModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="policy-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-gutter-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-3 sm:p-gutter-md overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl my-auto"
+        className="w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
@@ -73,7 +73,7 @@ export function PolicyModal({ policyType, onClose }: PolicyModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
           >
             Close
           </button>

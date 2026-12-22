@@ -151,7 +151,7 @@ export function ReportsModule({
   ];
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-lg animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-lg animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Reports &amp; Analytics</h2>
@@ -208,7 +208,34 @@ export function ReportsModule({
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Report Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {reportRows.map((rep) => (
+          <div
+            key={rep.name}
+            className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-title text-title-sm text-light-on-surface">{rep.name}</p>
+                <p className="font-mono text-mono-sm text-light-on-surface-variant">{rep.period}</p>
+              </div>
+              <span className="font-label text-label-sm text-light-on-surface-variant">{rep.format}</span>
+            </div>
+            <p className="font-mono text-mono-sm text-light-on-surface tabular-nums">{rep.metric}</p>
+            <button
+              type="button"
+              onClick={rep.onDownload}
+              className="w-full min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-primary hover:bg-light-primary-tint"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              Export CSV
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -276,7 +303,7 @@ export function NotificationsModule({
   const filtered = onlyUnread ? notifications.filter((n) => !n.read) : notifications;
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Notifications</h2>
@@ -328,7 +355,56 @@ export function NotificationsModule({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Notification Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {filtered.length === 0 ? (
+          <div className="rounded-lg border border-light-outline-variant px-gutter-md py-8 text-center font-body text-body-md text-light-on-surface-variant">
+            You are all caught up.
+          </div>
+        ) : (
+          filtered.map((n) => (
+            <div
+              key={n.id}
+              className={`rounded-lg border border-light-outline-variant p-gutter-md flex flex-col gap-2 ${
+                n.read ? 'bg-light-surface-container-lowest' : 'bg-light-primary-tint/35'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-label text-label-sm text-light-on-surface">{n.moduleLabel}</span>
+                <StatusBadge label={n.severity} />
+              </div>
+              <p className="font-body text-body-md text-light-on-surface">{n.message}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-light-outline-variant">
+                <span className="font-mono text-mono-sm text-light-on-surface-variant">{n.time}</span>
+                <div className="inline-flex items-center gap-3">
+                  {!n.read && (
+                    <button
+                      type="button"
+                      onClick={() => onMarkRead(n.id)}
+                      className="min-h-[36px] font-label text-label-sm text-light-primary hover:underline"
+                    >
+                      Mark read
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onMarkRead(n.id);
+                      onNavigate(n.targetModule);
+                    }}
+                    className="min-h-[36px] inline-flex items-center gap-0.5 px-2.5 py-1 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-sm text-light-on-surface"
+                  >
+                    Open
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>
@@ -419,7 +495,7 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
   };
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-lg animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-lg animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">System Settings</h2>
@@ -497,23 +573,23 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
             <option value="Adyen Hospitality">Adyen Hospitality</option>
           </select>
         </label>
-        <div className="grid grid-cols-2 gap-gutter-sm">
-          <label className="flex flex-col gap-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <label className="flex flex-col gap-1 min-w-0">
             <span className="font-label text-label-md">Check-In Time</span>
             <input
               type="time"
               value={form.checkInTime}
               onChange={(e) => setForm({ ...form, checkInTime: e.target.value })}
-              className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md font-mono"
+              className="w-full min-w-0 min-h-[44px] rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md font-mono"
             />
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1 min-w-0">
             <span className="font-label text-label-md">Check-Out Time</span>
             <input
               type="time"
               value={form.checkOutTime}
               onChange={(e) => setForm({ ...form, checkOutTime: e.target.value })}
-              className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md font-mono"
+              className="w-full min-w-0 min-h-[44px] rounded-sm border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md font-mono"
             />
           </label>
         </div>
@@ -541,19 +617,19 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
           </span>
         </label>
 
-        <div className="md:col-span-2 flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+        <div className="md:col-span-2 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
           <div>
             {!confirmReset ? (
               <button
                 type="button"
                 onClick={() => setConfirmReset(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:text-light-error hover:border-light-error/40"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-sm border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant hover:text-light-error hover:border-light-error/40"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 Reset Sample Data
               </button>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-body text-body-sm text-light-error">Restore initial records?</span>
                 <button
                   type="button"
@@ -561,14 +637,14 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
                     onResetDemo();
                     setConfirmReset(false);
                   }}
-                  className="px-2.5 py-1 rounded-sm bg-light-error text-light-on-error font-label text-label-sm"
+                  className="min-h-[36px] px-2.5 py-1 rounded-sm bg-light-error text-light-on-error font-label text-label-sm"
                 >
                   Confirm Reset
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmReset(false)}
-                  className="px-2.5 py-1 rounded-sm border border-light-outline-variant font-label text-label-sm"
+                  className="min-h-[36px] px-2.5 py-1 rounded-sm border border-light-outline-variant font-label text-label-sm"
                 >
                   Cancel
                 </button>
@@ -577,7 +653,7 @@ export function SettingsModule({ settings, onBack, onSave, onResetDemo }: Settin
           </div>
           <button
             type="submit"
-            className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
           >
             Save Configuration
           </button>
@@ -617,7 +693,7 @@ export function AuditModule({ logs, onBack }: AuditModuleProps) {
   }, [logs, modFilter, query]);
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Audit Logs</h2>
@@ -660,7 +736,27 @@ export function AuditModule({ logs, onBack }: AuditModuleProps) {
         </div>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
+      {/* Mobile Audit Cards */}
+      <div className="md:hidden flex flex-col gap-gutter-sm">
+        {filtered.map((log) => (
+          <div
+            key={log.id}
+            className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-1.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-label text-label-sm text-light-on-surface-variant">{log.module}</span>
+              <span className="font-mono text-mono-sm text-light-primary">{log.record}</span>
+            </div>
+            <p className="font-body text-body-md text-light-on-surface">{log.action}</p>
+            <div className="flex items-center justify-between gap-2 text-body-sm text-light-on-surface-variant">
+              <span>{log.user}</span>
+              <span className="font-mono text-mono-sm">{log.timestamp}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
         <table className="w-full text-left border-collapse">
           <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
             <tr>

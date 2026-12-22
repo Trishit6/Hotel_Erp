@@ -266,16 +266,19 @@ export function GuestPortal({
   return (
     <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface">
       {/* Clean White Portal Header */}
-      <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest">
-        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <header className="sticky top-0 z-40 border-b border-light-outline-variant bg-light-surface-container-lowest pt-[env(safe-area-inset-top)]">
+        <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-md">
           <div className="flex items-center gap-gutter-lg min-w-0">
             <button
               type="button"
               onClick={onOpenHome}
-              className="flex items-center gap-2 font-headline text-headline-sm text-light-on-surface whitespace-nowrap shrink-0 rounded"
+              className="flex items-center gap-2 font-headline text-headline-sm text-light-on-surface min-w-0 rounded"
             >
               <span className="w-2 h-2 rounded-full bg-light-gold shrink-0" aria-hidden="true" />
-              <span>Grandview Guest Portal</span>
+              <span className="truncate sm:whitespace-nowrap">
+                <span className="sm:hidden">Guest Portal</span>
+                <span className="hidden sm:inline">Grandview Guest Portal</span>
+              </span>
             </button>
 
             <nav
@@ -318,16 +321,20 @@ export function GuestPortal({
                 onClick={() => setProfileOpen((prev) => !prev)}
                 aria-expanded={profileOpen}
                 aria-haspopup="menu"
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors whitespace-nowrap shrink-0"
+                aria-label={`Guest profile: ${guest.name}`}
+                className="flex items-center gap-1.5 sm:gap-2 min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low hover:bg-light-surface-container transition-colors whitespace-nowrap shrink-0"
               >
                 <BadgeCheck className="w-4 h-4 text-light-success shrink-0" aria-hidden="true" />
-                <span className="font-label text-label-md text-light-on-surface">{guest.name}</span>
+                <span className="font-label text-label-md text-light-on-surface max-w-[110px] sm:max-w-none truncate">
+                  <span className="sm:hidden">{firstName}</span>
+                  <span className="hidden sm:inline">{guest.name}</span>
+                </span>
               </button>
 
               {profileOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-72 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md shadow-xl z-50"
+                  className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md shadow-xl z-50"
                 >
                   <div className="pb-3 border-b border-light-outline-variant">
                     <p className="font-title text-title-sm text-light-on-surface">{guest.name}</p>
@@ -382,7 +389,7 @@ export function GuestPortal({
         {/* Mobile Tab Strip */}
         <nav
           aria-label="Mobile portal navigation"
-          className="md:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-1.5 flex items-center gap-1 overflow-x-auto"
+          className="md:hidden border-t border-light-outline-variant bg-light-surface-container-lowest px-gutter-sm py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar"
         >
           {PORTAL_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -391,7 +398,7 @@ export function GuestPortal({
                 key={tab.id}
                 type="button"
                 onClick={() => onChangeTab(tab.id)}
-                className={`px-3 py-1.5 rounded-lg font-label text-label-md whitespace-nowrap shrink-0 transition-colors ${
+                className={`flex-1 min-h-[40px] px-2.5 py-1.5 rounded-lg font-label text-label-sm sm:text-label-md whitespace-nowrap shrink-0 transition-colors ${
                   isActive
                     ? 'bg-light-primary-tint text-light-primary-container'
                     : 'text-light-on-surface-variant'
@@ -404,7 +411,7 @@ export function GuestPortal({
         </nav>
       </header>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-gutter-md lg:px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+      <main className="flex-1 max-w-7xl mx-auto w-full px-gutter-md lg:px-gutter-xl pt-gutter-lg pb-[max(2rem,env(safe-area-inset-bottom))] sm:py-gutter-xl flex flex-col gap-gutter-lg sm:gap-gutter-xl">
         {/* Personalized Editorial Greeting */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
           <div>
@@ -415,11 +422,11 @@ export function GuestPortal({
               Welcome back, {firstName}
             </h1>
           </div>
-          <div className="flex flex-wrap gap-gutter-sm">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-gutter-sm">
             <button
               type="button"
               onClick={() => onChangeTab('services')}
-              className="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap"
             >
               <ConciergeBell className="w-4 h-4" aria-hidden="true" />
               <span className="font-label text-label-lg">Request Service</span>
@@ -427,7 +434,7 @@ export function GuestPortal({
             <button
               type="button"
               onClick={() => onChangeTab('otp-payment')}
-              className="inline-flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
             >
               <ReceiptText className="w-4 h-4" aria-hidden="true" />
               <span className="font-label text-label-lg">Invoice &amp; Checkout</span>
@@ -461,11 +468,11 @@ export function GuestPortal({
                 src={activeStayRoom.image}
                 alt={`${activeStayRoom.name} ${activeStay.roomNumber ? `Room ${activeStay.roomNumber}` : ''}`}
                 fallbackLabel={activeStayRoom.name}
-                className="w-full h-56 lg:h-full object-cover"
+                className="w-full h-48 sm:h-56 lg:h-full object-cover"
               />
             </div>
 
-            <div className="lg:col-span-8 p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-lg">
+            <div className="lg:col-span-8 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl flex flex-col justify-between gap-gutter-md sm:gap-gutter-lg">
               <div className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-gutter-sm">
                   <span className="font-mono text-mono-md text-light-primary tabular-nums">
@@ -484,7 +491,7 @@ export function GuestPortal({
                     tone={activeStay.otpVerified ? 'success' : 'warning'}
                   />
                 </div>
-                <h2 className="font-headline text-headline-lg text-light-on-surface">
+                <h2 className="font-headline text-headline-md sm:text-headline-lg text-light-on-surface">
                   {activeStay.roomNumber ? `Room ${activeStay.roomNumber} · ` : ''}
                   {activeStayRoom.name}
                 </h2>
@@ -618,15 +625,15 @@ export function GuestPortal({
                         className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md flex flex-col gap-3"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
-                          <div className="flex items-center gap-gutter-md min-w-0">
+                          <div className="flex items-center gap-gutter-sm sm:gap-gutter-md min-w-0">
                             <ResilientImage
                               src={room.image}
                               alt={room.name}
                               fallbackLabel={room.shortName}
-                              className="w-20 h-16 rounded-lg object-cover shrink-0"
+                              className="w-16 h-14 sm:w-20 sm:h-16 rounded-lg object-cover shrink-0"
                             />
                             <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                 <span
                                   className={`font-mono text-mono-sm tabular-nums ${
                                     res.status === 'Completed' || res.status === 'Cancelled'
@@ -656,11 +663,11 @@ export function GuestPortal({
                             </div>
                           </div>
 
-                          <div className="flex items-center justify-between sm:flex-col sm:items-end gap-1 shrink-0">
+                          <div className="flex flex-wrap items-center justify-between sm:flex-col sm:items-end gap-1.5 pt-2 border-t border-light-outline-variant sm:pt-0 sm:border-t-0 shrink-0">
                             <span className="font-mono text-mono-md text-light-on-surface tabular-nums">
                               {formatCurrency(baseTotal)}
                             </span>
-                            <div className="flex items-center gap-3">
+                            <div className="flex flex-wrap items-center gap-3">
                               {res.status === 'Confirmed' && res.paymentStatus === 'Pending' ? (
                                 <button
                                   type="button"
@@ -800,7 +807,7 @@ export function GuestPortal({
         {activeTab === 'otp-payment' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-gutter-xl items-start">
             {/* Left: SMS & WhatsApp OTP Verification */}
-            <section className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+            <section className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
               <h2 className="font-headline text-headline-md text-light-on-surface">
                 SMS &amp; WhatsApp OTP Verification
               </h2>
@@ -816,7 +823,7 @@ export function GuestPortal({
                       key={ch}
                       type="button"
                       onClick={() => handleSwitchChannel(ch)}
-                      className={`flex-1 py-2 rounded-lg border font-label text-label-md transition-colors whitespace-nowrap ${
+                      className={`flex-1 min-h-[44px] py-2 rounded-lg border font-label text-label-md transition-colors whitespace-nowrap ${
                         active
                           ? 'border-light-primary bg-light-primary text-light-on-primary'
                           : 'border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low'
@@ -852,7 +859,7 @@ export function GuestPortal({
                 />
               </label>
 
-              <div className="flex items-center justify-between gap-gutter-md">
+              <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
                 {resendSeconds > 0 ? (
                   <span className="font-body text-body-sm text-light-on-surface-variant tabular-nums">
                     Resend available in 00:{String(resendSeconds).padStart(2, '0')}
@@ -861,7 +868,7 @@ export function GuestPortal({
                   <button
                     type="button"
                     onClick={handleResendOtp}
-                    className="font-label text-label-md text-light-primary hover:underline"
+                    className="min-h-[40px] font-label text-label-md text-light-primary hover:underline"
                   >
                     Resend {otpChannel} Code
                   </button>
@@ -869,7 +876,7 @@ export function GuestPortal({
                 <button
                   type="button"
                   onClick={handleVerifyOtp}
-                  className="px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
+                  className="min-h-[44px] px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
                 >
                   Verify OTP
                 </button>
@@ -890,7 +897,7 @@ export function GuestPortal({
             </section>
 
             {/* Right: Reservation Invoice & Checkout */}
-            <section className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-md">
+            <section className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-headline text-headline-md text-light-on-surface">
                   Reservation Invoice &amp; Checkout
@@ -955,7 +962,7 @@ export function GuestPortal({
                     type="button"
                     disabled={pendingIncidentalsTotal <= 0}
                     onClick={handleCheckoutPay}
-                    className="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-50 font-label text-label-lg transition-colors tabular-nums"
+                    className="w-full min-h-[44px] py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container disabled:opacity-50 font-label text-label-lg transition-colors tabular-nums"
                   >
                     Settle {formatCurrency(pendingIncidentalsTotal)}
                   </button>
@@ -972,8 +979,8 @@ export function GuestPortal({
                   return (
                     <>
                       <div className="flex flex-col gap-2 border-b border-light-outline-variant pb-gutter-md font-body text-body-md tabular-nums">
-                        <div className="flex justify-between gap-gutter-md">
-                          <span>
+                        <div className="flex flex-wrap justify-between gap-x-gutter-md gap-y-1">
+                          <span className="min-w-0">
                             {room.name} (
                             {formatCompactRange(
                               selectedCheckoutReservation.checkIn,
@@ -1025,7 +1032,7 @@ export function GuestPortal({
                         <button
                           type="button"
                           onClick={() => onOpenReceipt(selectedCheckoutReservation)}
-                          className="w-full py-2.5 rounded-lg border border-light-primary bg-light-primary-tint text-light-primary-container hover:bg-light-primary hover:text-light-on-primary font-label text-label-lg transition-colors"
+                          className="w-full min-h-[44px] py-2.5 rounded-lg border border-light-primary bg-light-primary-tint text-light-primary-container hover:bg-light-primary hover:text-light-on-primary font-label text-label-lg transition-colors"
                         >
                           View Receipt #{selectedCheckoutReservation.invoiceId}
                         </button>
@@ -1033,7 +1040,7 @@ export function GuestPortal({
                         <button
                           type="button"
                           onClick={handleCheckoutPay}
-                          className="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors tabular-nums"
+                          className="w-full min-h-[44px] py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg transition-colors tabular-nums"
                         >
                           Pay {formatCurrency(total)}
                         </button>
@@ -1072,8 +1079,8 @@ export function GuestPortal({
         {/* Tab 3: Customer Services */}
         {activeTab === 'services' && (
           <div className="flex flex-col gap-gutter-xl">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-              <article className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md sm:gap-gutter-lg items-stretch">
+              <article className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg flex flex-col justify-between gap-gutter-md">
                 <div>
                   <UtensilsCrossed
                     className="w-6 h-6 text-light-primary mb-gutter-sm"
@@ -1090,13 +1097,13 @@ export function GuestPortal({
                 <button
                   type="button"
                   onClick={() => onOpenServiceModal('dining')}
-                  className="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
+                  className="w-full min-h-[44px] py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
                 >
                   Place F&amp;B Order
                 </button>
               </article>
 
-              <article className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <article className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg flex flex-col justify-between gap-gutter-md">
                 <div>
                   <Bath className="w-6 h-6 text-light-primary mb-gutter-sm" aria-hidden="true" />
                   <h3 className="font-headline text-headline-sm text-light-on-surface mb-1">
@@ -1109,13 +1116,13 @@ export function GuestPortal({
                 <button
                   type="button"
                   onClick={() => onOpenServiceModal('housekeeping')}
-                  className="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
+                  className="w-full min-h-[44px] py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
                 >
                   Request Housekeeping
                 </button>
               </article>
 
-              <article className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <article className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg flex flex-col justify-between gap-gutter-md">
                 <div>
                   <Car className="w-6 h-6 text-light-primary mb-gutter-sm" aria-hidden="true" />
                   <h3 className="font-headline text-headline-sm text-light-on-surface mb-1">
@@ -1128,7 +1135,7 @@ export function GuestPortal({
                 <button
                   type="button"
                   onClick={() => onOpenServiceModal('transport')}
-                  className="w-full py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
+                  className="w-full min-h-[44px] py-2.5 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
                 >
                   Book Car Transfer
                 </button>
@@ -1136,7 +1143,7 @@ export function GuestPortal({
             </div>
 
             {serviceRequests.length > 0 && (
-              <section className="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-lg">
+              <section className="rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md sm:p-gutter-lg">
                 <div className="flex items-center justify-between gap-2 mb-gutter-md">
                   <h2 className="font-headline text-headline-md text-light-on-surface">
                     Active &amp; Recent Requests

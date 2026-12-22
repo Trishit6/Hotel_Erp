@@ -155,17 +155,17 @@ export function ServiceRequestModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="service-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-gutter-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-3 sm:p-gutter-md overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl my-auto"
+        className="w-full max-w-xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-gutter-md mb-gutter-md">
           <h3
             id="service-modal-title"
-            className="font-headline text-headline-md text-light-on-surface"
+            className="font-headline text-headline-sm sm:text-headline-md text-light-on-surface"
           >
             {title}
           </h3>
@@ -173,7 +173,7 @@ export function ServiceRequestModal({
             type="button"
             onClick={onClose}
             aria-label="Close service dialog"
-            className="w-9 h-9 inline-flex items-center justify-center rounded-lg hover:bg-light-surface-container-low text-light-on-surface transition-colors"
+            className="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg hover:bg-light-surface-container-low text-light-on-surface transition-colors shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -181,13 +181,13 @@ export function ServiceRequestModal({
 
         {modalType === 'dining' && (
           <form onSubmit={handleDiningSubmit} className="flex flex-col gap-gutter-md">
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-light-surface-container-low">
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-light-surface-container-low overflow-x-auto no-scrollbar">
               {COURSES.map((course) => (
                 <button
                   key={course}
                   type="button"
                   onClick={() => setActiveCourse(course)}
-                  className={`flex-1 py-1.5 px-3 rounded-md font-label text-label-md transition-colors whitespace-nowrap ${
+                  className={`flex-1 min-h-[40px] py-1.5 px-3 rounded-md font-label text-label-md transition-colors whitespace-nowrap ${
                     activeCourse === course
                       ? 'bg-light-surface-container-lowest text-light-primary-container shadow-sm'
                       : 'text-light-on-surface-variant hover:text-light-on-surface'
@@ -228,7 +228,7 @@ export function ServiceRequestModal({
                         onClick={() => adjustQty(item.id, -1)}
                         disabled={qty === 0}
                         aria-label={`Remove one ${item.name}`}
-                        className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40"
+                        className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low disabled:opacity-40"
                       >
                         <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -239,7 +239,7 @@ export function ServiceRequestModal({
                         type="button"
                         onClick={() => adjustQty(item.id, 1)}
                         aria-label={`Add one ${item.name}`}
-                        className="w-8 h-8 inline-flex items-center justify-center rounded-lg border border-light-primary bg-light-primary-tint text-light-primary-container hover:bg-light-primary hover:text-light-on-primary transition-colors"
+                        className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg border border-light-primary bg-light-primary-tint text-light-primary-container hover:bg-light-primary hover:text-light-on-primary transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -268,7 +268,7 @@ export function ServiceRequestModal({
               </p>
             )}
 
-            <div className="flex items-center justify-between gap-gutter-md pt-gutter-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm sm:gap-gutter-md pt-gutter-xs">
               <div className="tabular-nums">
                 <p className="font-body text-body-sm text-light-on-surface-variant">
                   Charged to Room {roomNumber} folio · No delivery fee
@@ -277,17 +277,17 @@ export function ServiceRequestModal({
                   Total: <span className="font-mono">{formatCurrency(cartTotal)}</span>
                 </p>
               </div>
-              <div className="flex items-center gap-gutter-sm">
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-gutter-sm">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-gutter-md py-2 rounded-lg border border-light-outline-variant text-light-on-surface font-label text-label-md whitespace-nowrap"
+                  className="min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg border border-light-outline-variant text-light-on-surface font-label text-label-md whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
+                  className="min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
                 >
                   Submit Order
                 </button>
@@ -351,17 +351,17 @@ export function ServiceRequestModal({
               />
             </label>
 
-            <div className="flex justify-end gap-gutter-sm pt-gutter-xs">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-gutter-xs">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-gutter-md py-2 rounded-lg border border-light-outline-variant text-light-on-surface font-label text-label-md"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg border border-light-outline-variant text-light-on-surface font-label text-label-md"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
               >
                 Send Request
               </button>
@@ -379,7 +379,7 @@ export function ServiceRequestModal({
                     key={v.id}
                     type="button"
                     onClick={() => setVehicleId(v.id)}
-                    className={`flex items-center justify-between gap-gutter-md text-left p-3 rounded-lg border transition-colors ${
+                    className={`flex flex-wrap items-center justify-between gap-2 sm:gap-gutter-md text-left p-3 rounded-lg border transition-colors ${
                       active
                         ? 'border-light-primary bg-light-primary-tint'
                         : 'border-light-outline-variant bg-light-surface hover:bg-light-surface-container-low'
@@ -399,8 +399,8 @@ export function ServiceRequestModal({
               })}
             </div>
 
-            <div className="grid grid-cols-2 gap-gutter-sm">
-              <label className="flex flex-col gap-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <label className="flex flex-col gap-1 min-w-0">
                 <span className="font-label text-label-md text-light-on-surface">Pickup Date</span>
                 <input
                   type="date"
@@ -408,17 +408,17 @@ export function ServiceRequestModal({
                   min="2026-12-17"
                   onChange={(e) => setPickupDate(e.target.value)}
                   required
-                  className="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                  className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 />
               </label>
-              <label className="flex flex-col gap-1">
+              <label className="flex flex-col gap-1 min-w-0">
                 <span className="font-label text-label-md text-light-on-surface">Pickup Time</span>
                 <input
                   type="time"
                   value={pickupTime}
                   onChange={(e) => setPickupTime(e.target.value)}
                   required
-                  className="rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
+                  className="w-full min-w-0 min-h-[44px] rounded-lg border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary"
                 />
               </label>
             </div>
@@ -455,17 +455,17 @@ export function ServiceRequestModal({
               </p>
             )}
 
-            <div className="flex justify-end gap-gutter-sm pt-gutter-xs">
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-gutter-xs">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-gutter-md py-2 rounded-lg border border-light-outline-variant text-light-on-surface font-label text-label-md"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg border border-light-outline-variant text-light-on-surface font-label text-label-md"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors"
               >
                 Request Transfer
               </button>

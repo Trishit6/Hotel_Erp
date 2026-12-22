@@ -104,6 +104,20 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  useEffect(() => {
+    if (!mobileSidebarOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileSidebarOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileSidebarOpen]);
+
   const currentNav = NAV_ITEMS.find((n) => n.id === activeModule) ?? NAV_ITEMS[0];
 
   const selectModule = (id: ModuleId) => {
@@ -233,7 +247,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
             type="button"
             onClick={() => setMobileSidebarOpen(false)}
             aria-label="Close sidebar"
-            className="lg:hidden w-7 h-7 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low"
+            className="lg:hidden w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low"
           >
             <X className="w-4 h-4" />
           </button>
@@ -278,7 +292,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
         })}
       </nav>
 
-      <div className="border-t border-light-outline-variant p-gutter-sm flex flex-col gap-1 shrink-0">
+      <div className="border-t border-light-outline-variant p-gutter-sm pb-[max(0.5rem,env(safe-area-inset-bottom))] flex flex-col gap-1 shrink-0">
         <button
           type="button"
           onClick={onOpenHome}
@@ -316,7 +330,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
             onClick={() => setMobileSidebarOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative z-10 flex flex-col w-64 max-w-[85vw] h-full border-r border-light-outline-variant bg-light-surface-container-lowest shadow-xl">
+          <aside className="relative z-10 flex flex-col w-72 max-w-[85vw] h-dvh pt-[env(safe-area-inset-top)] border-r border-light-outline-variant bg-light-surface-container-lowest shadow-xl">
             {sidebarContent}
           </aside>
         </div>
@@ -324,13 +338,13 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 h-16 px-gutter-md lg:px-gutter-lg border-b border-light-outline-variant bg-light-surface-container-lowest/95 backdrop-blur-xs flex items-center justify-between gap-gutter-sm">
-          <div className="flex items-center gap-gutter-sm min-w-0 flex-1">
+        <header className="sticky top-0 z-30 min-h-16 px-gutter-sm sm:px-gutter-md lg:px-gutter-lg pt-[env(safe-area-inset-top)] border-b border-light-outline-variant bg-light-surface-container-lowest/95 backdrop-blur-xs flex items-center justify-between gap-2 sm:gap-gutter-sm">
+          <div className="flex items-center gap-2 sm:gap-gutter-sm min-w-0 flex-1">
             <button
               type="button"
               onClick={handleToggleSidebar}
               aria-label="Toggle navigation"
-              className="w-9 h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low shrink-0"
+              className="w-10 h-10 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low shrink-0"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -371,7 +385,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
               </div>
 
               {searchFocused && searchResults && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-lg z-40 max-h-[70vh] overflow-y-auto p-1.5">
+                <div className="fixed left-3 right-3 top-[calc(4rem+env(safe-area-inset-top)+0.25rem)] sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-1.5 rounded-lg border border-light-outline-variant bg-light-surface-container-lowest shadow-lg z-40 max-h-[70vh] overflow-y-auto p-1.5">
                   {searchResults.total === 0 && (
                     <p className="px-3 py-3 text-body-sm text-light-on-surface-variant">
                       No matching records for “{searchQuery.trim()}”.
@@ -556,14 +570,14 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
         </header>
 
         {/* Workspace Content */}
-        <main className="flex-1 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg">
+        <main className="flex-1 p-gutter-md lg:p-gutter-lg pb-[max(1.5rem,env(safe-area-inset-bottom))] flex flex-col gap-gutter-md sm:gap-gutter-lg">
           {/* Mobile property selector */}
           <div className="sm:hidden">
             <select
               aria-label="Property selector mobile"
               value={state.activeProperty}
               onChange={(e) => handlePropertyChange(e.target.value as PropertyId)}
-              className="w-full rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-sm text-light-on-surface"
+              className="w-full min-h-[44px] rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-body-sm text-light-on-surface"
             >
               {PROPERTIES.map((prop) => (
                 <option key={prop.id} value={prop.id}>
@@ -574,7 +588,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
           </div>
 
           {/* Breadcrumbs + Primary CTA */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm sm:gap-gutter-md">
             <div>
               <nav aria-label="Breadcrumb" className="font-body text-body-sm text-light-on-surface-variant mb-0.5">
                 <button
@@ -586,8 +600,8 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
                 </button>{' '}
                 / <span className="text-light-on-surface font-label">{currentNav.title}</span>
               </nav>
-              <h1 className="font-headline text-headline-lg text-light-on-surface">{currentNav.title}</h1>
-              <p className="font-body text-body-md text-light-on-surface-variant mt-0.5">
+              <h1 className="font-headline text-headline-md sm:text-headline-lg text-light-on-surface">{currentNav.title}</h1>
+              <p className="font-body text-body-sm sm:text-body-md text-light-on-surface-variant mt-0.5">
                 {currentNav.subtitle}
               </p>
             </div>
@@ -598,7 +612,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
                   setPreselectedRoom(undefined);
                   setBookingModalOpen(true);
                 }}
-                className="inline-flex items-center gap-gutter-sm px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap shrink-0"
+                className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change whitespace-nowrap shrink-0"
               >
                 <Plus className="w-[18px] h-[18px]" strokeWidth={2} aria-hidden="true" />
                 <span className="font-label text-label-md">Create Manual Booking</span>
@@ -818,7 +832,7 @@ export function AdminPanel({ onOpenHome, onOpenPortal }: AdminPanelProps) {
       {store.toasts.length > 0 && (
         <div
           aria-live="polite"
-          className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)]"
+          className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 right-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full"
         >
           {store.toasts.map((toast) => (
             <div

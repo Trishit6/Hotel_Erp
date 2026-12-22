@@ -55,7 +55,7 @@ export function RoomsModule({
   );
 
   return (
-    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
+    <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col gap-gutter-md animate-surface-in">
       <div className="flex flex-wrap items-center justify-between gap-gutter-sm border-b border-light-outline-variant pb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-md text-light-on-surface">Room Management</h2>
@@ -100,15 +100,15 @@ export function RoomsModule({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
           {STATUS_FILTERS.map((st) => (
             <button
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
               aria-pressed={statusFilter === st}
-              className={`px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap transition-colors ${
+              className={`min-h-[36px] sm:min-h-0 px-3 py-1 rounded-sm border font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
                 statusFilter === st
                   ? 'border-light-primary bg-light-primary-tint text-light-primary-container'
                   : 'border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:text-light-on-surface'
@@ -122,7 +122,7 @@ export function RoomsModule({
           aria-label="Filter by room category"
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value as 'All' | RoomCategory)}
-          className="rounded-sm border border-light-outline-variant bg-light-surface px-3 py-1.5 text-body-sm text-light-on-surface"
+          className="w-full sm:w-auto min-h-[40px] sm:min-h-0 rounded-sm border border-light-outline-variant bg-light-surface px-3 py-1.5 text-body-sm text-light-on-surface"
         >
           {CATEGORY_FILTERS.map((cat) => (
             <option key={cat} value={cat}>
@@ -185,59 +185,103 @@ export function RoomsModule({
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-light-outline-variant">
-          <table className="w-full text-left border-collapse">
-            <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
-              <tr>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Room</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Category</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Floor</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Rate</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Status</th>
-                <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Housekeeping</th>
-                <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">
-                  Update
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-light-outline-variant">
-              {filtered.map((room) => (
-                <tr
-                  key={room.id}
-                  onClick={() => onSelectRoom(room.id)}
-                  className="hover:bg-light-surface cursor-pointer transition-colors"
-                >
-                  <td className="px-gutter-md py-3 font-mono text-mono-md text-light-primary">{room.number}</td>
-                  <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface">{room.category}</td>
-                  <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface-variant">{room.floor}</td>
-                  <td className="px-gutter-md py-3 font-mono text-mono-md tabular-nums">
-                    {formatCurrency(room.nightlyRate, false)}
-                  </td>
-                  <td className="px-gutter-md py-3">
-                    <StatusBadge label={room.status} />
-                  </td>
-                  <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface-variant">
-                    {room.housekeeping}
-                  </td>
-                  <td className="px-gutter-md py-3 text-right" onClick={(e) => e.stopPropagation()}>
-                    <select
-                      aria-label={`Change status for room ${room.number}`}
-                      value={room.status}
-                      onChange={(e) => onUpdateRoomStatus(room.id, e.target.value as RoomOperationalStatus)}
-                      className="rounded-sm border border-light-outline-variant bg-light-surface px-2.5 py-1 text-body-sm"
-                    >
-                      {STATUS_FILTERS.filter((s) => s !== 'All').map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
+        <>
+          <div className="md:hidden flex flex-col gap-gutter-sm">
+            {filtered.map((room) => (
+              <div
+                key={room.id}
+                onClick={() => onSelectRoom(room.id)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectRoom(room.id);
+                  }
+                }}
+                className="rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md flex flex-col gap-2.5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-title-sm text-light-primary">Room {room.number}</p>
+                    <p className="font-body text-body-sm text-light-on-surface-variant">
+                      {room.category} · {room.floor} floor · {formatCurrency(room.nightlyRate, false)}/n
+                    </p>
+                  </div>
+                  <StatusBadge label={room.status} />
+                </div>
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-light-outline-variant" onClick={(e) => e.stopPropagation()}>
+                  <span className="font-body text-body-sm text-light-on-surface-variant">HK: {room.housekeeping}</span>
+                  <select
+                    aria-label={`Change status for room ${room.number}`}
+                    value={room.status}
+                    onChange={(e) => onUpdateRoomStatus(room.id, e.target.value as RoomOperationalStatus)}
+                    className="rounded-sm border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-body-sm"
+                  >
+                    {STATUS_FILTERS.filter((s) => s !== 'All').map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto rounded-lg border border-light-outline-variant">
+            <table className="w-full text-left border-collapse">
+              <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Room</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Category</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Floor</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Rate</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Status</th>
+                  <th className="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant">Housekeeping</th>
+                  <th className="px-gutter-md py-3 text-right font-label text-label-md text-light-on-surface-variant">
+                    Update
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-light-outline-variant">
+                {filtered.map((room) => (
+                  <tr
+                    key={room.id}
+                    onClick={() => onSelectRoom(room.id)}
+                    className="hover:bg-light-surface cursor-pointer transition-colors"
+                  >
+                    <td className="px-gutter-md py-3 font-mono text-mono-md text-light-primary">{room.number}</td>
+                    <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface">{room.category}</td>
+                    <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface-variant">{room.floor}</td>
+                    <td className="px-gutter-md py-3 font-mono text-mono-md tabular-nums">
+                      {formatCurrency(room.nightlyRate, false)}
+                    </td>
+                    <td className="px-gutter-md py-3">
+                      <StatusBadge label={room.status} />
+                    </td>
+                    <td className="px-gutter-md py-3 font-body text-body-md text-light-on-surface-variant">
+                      {room.housekeeping}
+                    </td>
+                    <td className="px-gutter-md py-3 text-right" onClick={(e) => e.stopPropagation()}>
+                      <select
+                        aria-label={`Change status for room ${room.number}`}
+                        value={room.status}
+                        onChange={(e) => onUpdateRoomStatus(room.id, e.target.value as RoomOperationalStatus)}
+                        className="rounded-sm border border-light-outline-variant bg-light-surface px-2.5 py-1 text-body-sm"
+                      >
+                        {STATUS_FILTERS.filter((s) => s !== 'All').map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   );

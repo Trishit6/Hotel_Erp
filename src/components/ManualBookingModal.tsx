@@ -85,11 +85,11 @@ export function ManualBookingModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="manual-booking-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-gutter-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/80 p-3 sm:p-gutter-md overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl animate-surface-in"
+        className="w-full max-w-2xl rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl animate-surface-in my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-gutter-md">
@@ -100,7 +100,7 @@ export function ManualBookingModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low"
+            className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low shrink-0"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -205,17 +205,17 @@ export function ManualBookingModal({
             </span>
           </div>
 
-          <div className="sm:col-span-2 flex justify-end gap-gutter-sm pt-gutter-xs">
+          <div className="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-gutter-sm pt-gutter-xs">
             <button
               type="button"
               onClick={onClose}
-              className="px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-gutter-md py-2 rounded-sm bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container"
             >
               Save Booking
             </button>

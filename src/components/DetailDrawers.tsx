@@ -38,12 +38,12 @@ function DrawerFrame({ title, subtitle, onClose, children }: DrawerFrameProps) {
       onClick={onClose}
     >
       <aside
-        className="w-full max-w-md h-full bg-light-surface-container-lowest border-l border-light-outline-variant shadow-2xl flex flex-col animate-drawer-in"
+        className="w-full sm:max-w-md h-dvh bg-light-surface-container-lowest border-l border-light-outline-variant shadow-2xl flex flex-col animate-drawer-in pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-gutter-lg py-4 border-b border-light-outline-variant flex items-start justify-between gap-3">
+        <div className="px-gutter-md sm:px-gutter-lg py-4 border-b border-light-outline-variant flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-headline text-headline-md text-light-on-surface truncate">{title}</h3>
+            <h3 className="font-headline text-headline-sm sm:text-headline-md text-light-on-surface truncate">{title}</h3>
             {subtitle && (
               <p className="font-mono text-mono-sm text-light-on-surface-variant truncate">{subtitle}</p>
             )}
@@ -52,12 +52,12 @@ function DrawerFrame({ title, subtitle, onClose, children }: DrawerFrameProps) {
             type="button"
             onClick={onClose}
             aria-label="Close panel"
-            className="w-8 h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low shrink-0"
+            className="w-10 h-10 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-sm text-light-on-surface hover:bg-light-surface-container-low shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">{children}</div>
+        <div className="flex-1 overflow-y-auto p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">{children}</div>
       </aside>
     </div>
   );
@@ -90,7 +90,7 @@ export function BookingDrawer({
         <span className="font-body text-body-sm text-light-on-surface-variant">· {booking.source}</span>
       </div>
 
-      <dl className="grid grid-cols-2 gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md">
+      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm sm:gap-gutter-md rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md">
         <div>
           <dt className="font-label text-label-sm text-light-on-surface-variant">Room</dt>
           <dd className="font-mono text-mono-md text-light-on-surface">
@@ -113,7 +113,7 @@ export function BookingDrawer({
             {formatCurrency(booking.amount)}
           </dd>
         </div>
-        <div className="col-span-2">
+        <div className="sm:col-span-2">
           <dt className="font-label text-label-sm text-light-on-surface-variant">Email</dt>
           <dd className="font-body text-body-md text-light-on-surface break-all">{booking.guestEmail}</dd>
         </div>

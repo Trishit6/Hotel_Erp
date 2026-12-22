@@ -39,11 +39,11 @@ export function ReceiptModal({ reservation, onClose }: ReceiptModalProps) {
       role="dialog"
       aria-modal="true"
       aria-labelledby="receipt-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-gutter-md overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-light-surface-dim/85 p-3 sm:p-gutter-md overflow-y-auto"
       onClick={onClose}
     >
       <div
-        className="print-only-surface w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-xl my-auto"
+        className="print-only-surface w-full max-w-lg rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl my-auto max-h-[calc(100dvh-1.5rem)] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
@@ -71,7 +71,7 @@ export function ReceiptModal({ reservation, onClose }: ReceiptModalProps) {
           </button>
         </div>
 
-        <div className="py-gutter-md grid grid-cols-2 gap-gutter-md border-b border-light-outline-variant text-body-sm">
+        <div className="py-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm sm:gap-gutter-md border-b border-light-outline-variant text-body-sm">
           <div>
             <p className="font-label text-label-sm text-light-on-surface-variant">Receipt Number</p>
             <p className="font-mono text-mono-md text-light-on-surface tabular-nums">
@@ -150,11 +150,11 @@ export function ReceiptModal({ reservation, onClose }: ReceiptModalProps) {
           </p>
         )}
 
-        <div className="no-print flex flex-wrap justify-end gap-gutter-sm pt-gutter-lg">
+        <div className="no-print flex flex-col-reverse sm:flex-row flex-wrap sm:justify-end gap-gutter-sm pt-gutter-lg">
           <button
             type="button"
             onClick={() => downloadReceiptText(reservation, room.name)}
-            className="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded-lg border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors whitespace-nowrap"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             <span>Download (.txt)</span>
@@ -162,7 +162,7 @@ export function ReceiptModal({ reservation, onClose }: ReceiptModalProps) {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-0 inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded-lg bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-md transition-colors whitespace-nowrap"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
             <span>Print Receipt</span>

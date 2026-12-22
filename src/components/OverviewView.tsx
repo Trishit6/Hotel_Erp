@@ -109,7 +109,7 @@ export function OverviewView({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
         <OccupancyChart sevenDay={chart.sevenDay} fourteenDay={chart.fourteenDay} />
 
-        <article className="lg:col-span-4 rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <article className="lg:col-span-4 rounded-xl border border-light-outline-variant bg-light-surface-container-low p-gutter-md sm:p-gutter-lg flex flex-col justify-between gap-gutter-md">
           <div>
             <h2 className="font-headline text-headline-sm text-light-on-surface mb-1">Room Operational Status</h2>
             <p className="font-body text-body-sm text-light-on-surface-variant">
@@ -153,7 +153,7 @@ export function OverviewView({
           <button
             type="button"
             onClick={() => onNavigateRoomsWithFilter('All')}
-            className="w-full py-2 px-4 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-primary-tint transition-colors whitespace-nowrap"
+            className="w-full min-h-[44px] sm:min-h-0 py-2 px-4 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-primary font-label text-label-md hover:bg-light-primary-tint transition-colors whitespace-nowrap"
           >
             Open Room Status Board
           </button>
@@ -166,7 +166,7 @@ export function OverviewView({
           <h2 className="font-headline text-headline-sm text-light-on-surface">
             Today&apos;s Arrivals &amp; Recent Bookings
           </h2>
-          <div className="flex items-center gap-1.5" role="group" aria-label="Filter recent bookings">
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter recent bookings">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -194,7 +194,42 @@ export function OverviewView({
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
+        {/* Mobile Card List */}
+        <div className="md:hidden flex flex-col gap-gutter-sm">
+          {visibleBookings.length === 0 ? (
+            <div className="rounded-xl border border-light-outline-variant bg-light-surface-container-lowest px-gutter-md py-8 text-center font-body text-body-md text-light-on-surface-variant">
+              No bookings match the selected status.
+            </div>
+          ) : (
+            visibleBookings.map((booking) => (
+              <button
+                key={booking.id}
+                type="button"
+                onClick={() => onSelectBooking(booking.id)}
+                className="w-full text-left rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md shadow-sm flex flex-col gap-2 active:bg-light-surface transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-mono-md text-light-primary">{booking.ref}</span>
+                  <StatusBadge label={booking.status} />
+                </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-title text-title-sm text-light-on-surface truncate">
+                    {booking.guestName}
+                  </span>
+                  <span className="font-mono text-mono-md text-light-on-surface tabular-nums shrink-0">
+                    {formatCurrency(booking.amount)}
+                  </span>
+                </div>
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  Room {booking.roomNumber} · {booking.roomCategory}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block w-full overflow-x-auto rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
           <table className="w-full text-left border-collapse">
             <thead className="bg-light-surface-container-low border-b border-light-outline-variant">
               <tr>

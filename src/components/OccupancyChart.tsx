@@ -45,7 +45,7 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
   const hovered = hoveredIdx !== null ? data[hoveredIdx] : null;
 
   return (
-    <article className="lg:col-span-8 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg shadow-sm flex flex-col justify-between">
+    <article className="lg:col-span-8 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-gutter-md sm:p-gutter-lg shadow-sm flex flex-col justify-between">
       <div className="flex flex-wrap items-start justify-between gap-gutter-sm mb-gutter-md">
         <div>
           <h2 className="font-headline text-headline-sm text-light-on-surface">
@@ -106,7 +106,7 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
       </div>
 
       <div className="relative w-full overflow-x-auto">
-        <div className="relative min-w-[480px]">
+        <div className="relative min-w-[440px]">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="w-full h-52 overflow-visible"
@@ -187,8 +187,19 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
                     width={slotW}
                     height={chartH + 28}
                     fill="transparent"
-                    className="cursor-pointer"
+                    className="cursor-pointer outline-none"
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`${point.label}: ${point.occupancyPct}% occupancy, ₹${point.revenueK.toFixed(1)}k revenue, ₹${point.adr} ADR`}
                     onMouseEnter={() => setHoveredIdx(idx)}
+                    onClick={() => setHoveredIdx((prev) => (prev === idx ? null : idx))}
+                    onFocus={() => setHoveredIdx(idx)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setHoveredIdx((prev) => (prev === idx ? null : idx));
+                      }
+                    }}
                   />
                 </g>
               );
@@ -263,6 +274,15 @@ export function OccupancyChart({ sevenDay, fourteenDay }: OccupancyChartProps) {
             })()}
           </svg>
         </div>
+      </div>
+      <div className="sm:hidden mt-2 flex items-center justify-between gap-2 text-body-sm text-light-on-surface-variant">
+        {hovered ? (
+          <span className="font-mono text-mono-sm text-light-on-surface tabular-nums">
+            {hovered.label}: {hovered.occupancyPct}% · ₹{hovered.revenueK.toFixed(1)}k · ADR ₹{hovered.adr}
+          </span>
+        ) : (
+          <span>Tap a bar to inspect · Swipe to scroll</span>
+        )}
       </div>
     </article>
   );
